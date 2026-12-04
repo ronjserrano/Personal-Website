@@ -108,6 +108,8 @@
     retry.type = 'button';
     retry.addEventListener('click', load);
     status.append(retry);
+
+    status.hidden = false;
   }
 
   function load() {
