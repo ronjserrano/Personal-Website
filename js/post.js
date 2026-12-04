@@ -170,6 +170,17 @@
 
     showState('Loading article…', { back: false });
 
+    // Hosted free tiers sleep when idle; say so instead of looking stuck.
+    var slowTimer = setTimeout(function () {
+      if (!statePanel.hidden) {
+        showState('Waking the blog service…', { back: false });
+      }
+    }, 6000);
+
+    function done() {
+      clearTimeout(slowTimer);
+    }
+
     fetch(apiBase + '/api/posts/' + encodeURIComponent(slug), {
       headers: { Accept: 'application/json' }
     })
@@ -191,9 +202,12 @@
           throw new Error('Malformed response');
         }
 
+        done();
         render(data.post);
       })
       .catch(function (error) {
+        done();
+
         if (error && error.notFound) {
           showState("That article doesn't exist, or it isn't published.");
           return;

@@ -113,6 +113,15 @@
   function load() {
     setStatus('Loading posts…');
 
+    // Hosted free tiers sleep when idle; say so instead of looking stuck.
+    var slowTimer = setTimeout(function () {
+      setStatus('Waking the blog service…');
+    }, 6000);
+
+    function done() {
+      clearTimeout(slowTimer);
+    }
+
     fetch(apiBase + '/api/posts', { headers: { Accept: 'application/json' } })
       .then(function (response) {
         if (!response.ok) {
@@ -122,9 +131,11 @@
         return response.json();
       })
       .then(function (data) {
+        done();
         render(Array.isArray(data.posts) ? data.posts : []);
       })
       .catch(function () {
+        done();
         renderError();
       });
   }
