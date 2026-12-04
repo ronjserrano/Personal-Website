@@ -67,6 +67,54 @@
   transform: translate(3px, -3px);
 }
 
+a.editorial-row,
+a.blog-row {
+  transition: background-color 0.2s var(--ease);
+}
+
+a.editorial-row:focus-visible,
+a.blog-row:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+/* List states ------------------------------------------------------------- */
+
+.blog-list:empty {
+  border-top: 0;
+}
+
+.list-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.list-status[hidden] {
+  display: none;
+}
+
+.retry-button {
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: border-color 0.2s var(--ease);
+}
+
+.retry-button:hover {
+  border-color: var(--text);
+}
+
 /* ==========================================================================
    Tech stack
    ========================================================================== */
