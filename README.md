@@ -46,13 +46,12 @@ The home page fetches published posts from the blog API at runtime:
 - `GET /api/radar` — merges featured `Research` and `AI / Improvisation` posts into Research Radar
 - `GET /api/posts/:slug` — renders `post.html?slug=...`
 
-The API base URL lives in `js/config.js`:
+The API base URL lives in `js/config.js` and switches by host:
 
-```js
-window.PORTFOLIO_CONFIG = { apiBaseUrl: 'http://localhost:3000' };
-```
+- `localhost`, `127.0.0.1`, or a local file → `http://localhost:3000` (the local API)
+- anything else → `https://personal-website-api-2cfd.onrender.com` (the deployed API)
 
-Change that one value when the API moves off localhost. Drafts never reach the public site — the API and database rules only return published posts.
+Drafts never reach the public site — the API and database rules only return published posts.
 
 If the API is unreachable, the Blog section shows a retry message and the static Research Radar entries stay visible.
 
