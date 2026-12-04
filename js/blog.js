@@ -55,10 +55,8 @@
 
     var time = document.createElement('time');
     var posted = postDate(post);
-    var date = posted ? new Date(posted) : null;
-    var valid = date && !Number.isNaN(date.getTime());
-    time.dateTime = valid ? date.toISOString().slice(0, 10) : '';
-    time.textContent = valid ? formatDate(posted) : '';
+    time.dateTime = isoDay(posted);
+    time.textContent = formatDate(posted);
     meta.append(time);
 
     if (post.readingMinutes) {
