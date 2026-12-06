@@ -5,8 +5,9 @@
   var apiBase = String(config.apiBaseUrl || 'http://localhost:3000').replace(/\/+$/, '');
 
   var list = document.querySelector('[data-radar-list]');
+  var status = document.querySelector('[data-radar-status]');
 
-  if (!list) {
+  if (!list || !status) {
     return;
   }
 
@@ -64,13 +65,16 @@
     return row;
   }
 
+  function setStatus(message) {
+    status.textContent = message || '';
+    status.hidden = !message;
+  }
+
   function render(posts) {
-    var existing = list.querySelectorAll('[data-radar-post]');
-    existing.forEach(function (node) {
-      node.remove();
-    });
+    list.replaceChildren();
 
     if (posts.length === 0) {
+      setStatus('No signals yet.');
       return;
     }
 
@@ -80,21 +84,38 @@
       fragment.append(buildRow(post));
     });
 
-    list.insertBefore(fragment, list.firstChild);
+    list.append(fragment);
+    setStatus('');
   }
 
-  fetch(apiBase + '/api/radar', { headers: { Accept: 'application/json' } })
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error('Request failed with status ' + response.status);
-      }
+  function renderError() {
+    setStatus('');
+    status.append(document.createTextNode("Couldn't load signals right now. "));
 
-      return response.json();
-    })
-    .then(function (data) {
-      render(Array.isArray(data.posts) ? data.posts : []);
-    })
-    .catch(function () {
-      // The static discoveries stay visible when the API is unreachable.
-    });
+    var retry = element('button', 'retry-button', 'Retry');
+    retry.type = 'button';
+    retry.addEventListener('click', load);
+    status.append(retry);
+
+    status.hidden = false;
+  }
+
+  function load() {
+    setStatus('Loading signals…');
+
+    fetch(apiBase + '/api/radar', { headers: { Accept: 'application/json' } })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error('Request failed with status ' + response.status);
+        }
+
+        return response.json();
+      })
+      .then(function (data) {
+        render(Array.isArray(data.posts) ? data.posts : []);
+      })
+      .catch(renderError);
+  }
+
+  load();
 })();

@@ -23,6 +23,11 @@ const pages = [
     name: "post.html",
     template: resolve(root, "src/pages/post.html"),
     tokens: { base: "index.html", "home-active": "" }
+  },
+  {
+    name: "project.html",
+    template: resolve(root, "src/pages/project.html"),
+    tokens: { base: "index.html", "home-active": "" }
   }
 ];
 

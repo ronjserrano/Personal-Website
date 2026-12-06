@@ -80,6 +80,7 @@ a.blog-row:focus-visible {
 
 /* List states ------------------------------------------------------------- */
 
+.editorial-list:empty,
 .blog-list:empty {
   border-top: 0;
 }
@@ -121,7 +122,7 @@ a.blog-row:focus-visible {
 
 .stack-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(24px, 4vw, 48px);
   padding-top: 32px;
   border-top: 1px solid var(--line);
