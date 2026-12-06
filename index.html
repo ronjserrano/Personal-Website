@@ -181,11 +181,11 @@
         <dl class="spec-list">
           <div>
             <dt>Focus</dt>
-            <dd>Generative AI · LLM systems</dd>
+            <dd>AI Integration · AI-Powered Development</dd>
           </div>
           <div>
             <dt>Interests</dt>
-            <dd>HITL-ID, Agentic Workflows, AI Research</dd>
+            <dd>HITL, Agentic Workflows, AI Research</dd>
           </div>
           <div>
             <dt>Approach</dt>
@@ -203,34 +203,23 @@
       <div class="section-head">
         <p class="section-index">Projects / 003</p>
         <div>
-          <h2 class="section-title" id="projects-title">One project, built to be understood.</h2>
-          <p class="section-note">Placeholder / The grid expands in Phase 2</p>
+          <h2 class="section-title" id="projects-title">Built to be understood.</h2>
+          <p class="section-note">Selected systems, in progress and shipped.</p>
         </div>
       </div>
-      <div class="project-grid">
-        <article class="project-card">
-          <div class="project-top">
-            <span class="mono-meta">Project / 001</span>
-            <span class="tag"><span class="status-dot status-dot--small" aria-hidden="true"></span>In progress</span>
-          </div>
-          <h3>Retrieval-Augmented Knowledge Base</h3>
-          <p>A small assistant for querying personal notes. Built to understand chunking, embeddings, reranking, and evaluation from the ground up.</p>
-          <ul class="tag-list" aria-label="Technologies">
-            <li class="tag">Python</li>
-            <li class="tag">LLMs</li>
-            <li class="tag">RAG</li>
-          </ul>
-          <a class="text-link" href="https://github.com/ronjserrano" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
-        </article>
-        <aside class="project-note" aria-label="More projects coming soon">
-          <span class="project-note-mark" aria-hidden="true">+</span>
-          <div>
-            <p class="mono-meta">More / Soon</p>
-            <h3>Built one at a time.</h3>
-            <p>Case studies will land here as projects are finished. The current focus is depth over volume.</p>
-          </div>
-        </aside>
+      <div class="project-grid" id="project-list" data-project-list></div>
+      <div class="project-more" data-project-more-wrap hidden>
+        <button
+          type="button"
+          class="project-more-button"
+          data-project-more
+          aria-expanded="false"
+          aria-controls="project-list"
+        >
+          See more projects
+        </button>
       </div>
+      <p class="list-status" data-project-status aria-live="polite">Loading projects…</p>
     </section>
 
     <section class="section container" id="research" aria-labelledby="research-title">
@@ -241,52 +230,8 @@
           <p class="section-note">Signals, papers, and posts from the blog.</p>
         </div>
       </div>
-      <div class="editorial-list" data-radar-list>
-        <article class="editorial-row">
-          <div class="row-meta">
-            <time datetime="2026-11">Nov 2026</time>
-            <span class="tag">Papers</span>
-          </div>
-          <div class="row-body">
-            <h3>Retrieval is becoming a runtime decision</h3>
-            <p>Systems that decide when to retrieve, what to retrieve, and when to stop.</p>
-          </div>
-          <span class="row-arrow" aria-hidden="true">↗</span>
-        </article>
-        <article class="editorial-row">
-          <div class="row-meta">
-            <time datetime="2026-10">Oct 2026</time>
-            <span class="tag">Model Releases</span>
-          </div>
-          <div class="row-body">
-            <h3>Open-weight models keep closing the gap</h3>
-            <p>Notes on smaller, capable models and what they change for local, private AI workflows.</p>
-          </div>
-          <span class="row-arrow" aria-hidden="true">↗</span>
-        </article>
-        <article class="editorial-row">
-          <div class="row-meta">
-            <time datetime="2026-09">Sep 2026</time>
-            <span class="tag">Breakthroughs</span>
-          </div>
-          <div class="row-body">
-            <h3>Reasoning models learn to use tools</h3>
-            <p>Following the shift from single-turn answers to multi-step tool use and verification.</p>
-          </div>
-          <span class="row-arrow" aria-hidden="true">↗</span>
-        </article>
-        <article class="editorial-row">
-          <div class="row-meta">
-            <time datetime="2026-08">Aug 2026</time>
-            <span class="tag">Emerging Tech</span>
-          </div>
-          <div class="row-body">
-            <h3>The quiet return of small models</h3>
-            <p>Why compact models, better data, and local inference are worth watching.</p>
-          </div>
-          <span class="row-arrow" aria-hidden="true">↗</span>
-        </article>
-      </div>
+      <div class="editorial-list" data-radar-list></div>
+      <p class="list-status" data-radar-status aria-live="polite">Loading signals…</p>
     </section>
 
     <section class="section container" id="blog" aria-labelledby="blog-title">
@@ -312,27 +257,18 @@
         <div class="stack-group">
           <h3>Languages</h3>
           <ul>
-            <li>Python</li>
             <li>JavaScript</li>
-            <li>C++</li>
+            <li>HTML</li>
+            <li>CSS</li>
             <li>SQL</li>
-          </ul>
-        </div>
-        <div class="stack-group">
-          <h3>AI / ML</h3>
-          <ul>
-            <li>PyTorch</li>
-            <li>Hugging Face</li>
-            <li>LangChain</li>
-            <li>Vector databases</li>
           </ul>
         </div>
         <div class="stack-group">
           <h3>Web</h3>
           <ul>
-            <li>HTML &amp; CSS</li>
             <li>Node.js</li>
             <li>Express</li>
+            <li>Supabase</li>
             <li>Git</li>
           </ul>
         </div>
@@ -340,9 +276,8 @@
           <h3>Tools</h3>
           <ul>
             <li>VS Code</li>
-            <li>Jupyter</li>
-            <li>Linux</li>
-            <li>Figma</li>
+            <li>OpenCode</li>
+            <li>Claude</li>
           </ul>
         </div>
       </div>
@@ -418,6 +353,7 @@
   <script src="js/theme.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/year.js"></script>
+  <script src="js/projects.js"></script>
   <script src="js/blog.js"></script>
   <script src="js/radar.js"></script>
 </body>

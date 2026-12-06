@@ -53,7 +53,7 @@ The API base URL lives in `js/config.js` and switches by host:
 
 Drafts never reach the public site — the API and database rules only return published posts.
 
-If the API is unreachable, the Blog section shows a retry message and the static Research Radar entries stay visible.
+If the API is unreachable, the Blog and Research Radar sections show a retry message.
 
 ## Running the whole thing locally
 

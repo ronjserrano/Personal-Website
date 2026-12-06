@@ -2,10 +2,10 @@
 
 **Project:** Ronald John S. Serrano — Personal Portfolio
 **Document type:** Main technical and product reference
-**Last verified:** 5 December 2026
+**Last verified:** 6 December 2026
 **Documentation home:** Obsidian vault — `Project Web/Portfolio Documentation.md`
 **Published mirror:** GitHub — `portfolio/PORTFOLIO_DOCUMENTATION.md` in `ronjserrano/Personal-Website`
-**Source of truth:** the code in this repository (`main` at `d740870`) and the companion API repository (`main` at `4bead78`), plus the live deployments.
+**Source of truth:** the code in this repository and the companion API repository, plus the live deployments.
 
 This document is written so that a developer or an AI coding agent can understand the project, run it, modify it safely, and continue the roadmap without access to prior conversation history. Every statement below is based on the current implementation or on decisions that are already reflected in the code. Where something is proposed rather than built, it is labelled as such.
 
@@ -77,7 +77,7 @@ A personal portfolio website for **Ronald John S. Serrano**, an aspiring Generat
 - his technology stack and learning timeline,
 - contact links.
 
-The blog is the only dynamic part of the site. It is backed by a **separate private API** (Express + Supabase) that also hosts a private admin dashboard. Everything else is static markup.
+The blog and the Projects section are the dynamic parts of the site. Both are backed by a **separate private API** (Express + Supabase) that also hosts a private admin dashboard. Everything else is static markup.
 
 ## 1.2 Purpose
 
@@ -98,9 +98,9 @@ The site deliberately avoids:
 - stock photography (only the profile image and article covers use imagery),
 - heavy animation,
 - a JavaScript framework,
-- a page builder or CMS for any section other than the blog.
+- a page builder or CMS for sections other than the blog and projects.
 
-The guiding principle is **depth over volume**: one well-understood project, a few honest notes, and a small system that is understood end to end.
+The guiding principle is **depth over volume**: a small set of well-understood projects, a few honest notes, and a system that is understood end to end.
 
 ## 1.4 Live deployment (verified 5 December 2026)
 
@@ -184,7 +184,7 @@ The site positions the owner as:
 - **methodical**, with an explicit approach: **Plan → Build → Verify → Document**,
 - **available for collaboration** and open to learning opportunities.
 
-Interests listed on the site: `HITL-ID`, `Agentic Workflows`, `AI Research`.
+Focus listed on the site: `AI Integration · AI-Powered Development`. Interests: `HITL`, `Agentic Workflows`, `AI Research`.
 
 ## 2.3 How the portfolio expresses the brand
 
@@ -196,7 +196,7 @@ Interests listed on the site: `HITL-ID`, `Agentic Workflows`, `AI Research`.
 | Profile facts | "Based in Philippines", "Focus: Generative AI", "Status: Currently Learning" |
 | GitHub and Email buttons | Immediately contactable; no funnel |
 | About section | Explains the shift from chatbots to systems and the agentic working method |
-| Projects section | One project, described by what it teaches (chunking, embeddings, reranking, evaluation) |
+| Projects section | An API-backed grid of projects, each with a status and stack; the first four show by default and the rest expand behind "See more projects" |
 | Research Radar | Shows awareness of the field; curated signals, not a link dump |
 | Blog | Evidence of thinking and building |
 | Tech Stack | Honest, current toolset rather than a logo wall |
@@ -291,9 +291,10 @@ Recurring layout patterns:
 - **Editorial rows:** `180px` metadata + flexible body + `32px` arrow; blog rows use `150px` metadata (`css/editorial.css`). At ≤700px, metadata moves to its own full-width row.
 - **Hero:** two columns at roughly `1.02fr / 0.98fr`, collapsing at ≤920px.
 - **About:** `1.15fr / 0.85fr` copy and spec list.
-- **Projects:** `1.5fr / 0.75fr` card and "more soon" note.
+- **Projects:** two equal card columns; four cards are visible by default and the rest sit behind a "See more projects" toggle. A lone card spans the full row.
 - **Tech stack:** four columns → two → one.
 - **Article:** single column capped at `760px` plus gutters.
+- **Project detail:** single column capped at `820px` plus gutters, with a `150px` label column for Purpose/Function/Stack that stacks at ≤700px.
 
 Vertical rhythm is driven by `margin-top` scales on article content (`1.15em` between blocks, larger before headings), not by fixed pixel margins.
 
@@ -303,13 +304,14 @@ Vertical rhythm is driven by `margin-top` scales on article content (`1.15em` be
 - **Status dot:** a small filled circle with a soft halo, used in the eyebrow, profile card, and project tags.
 - **Profile instrument:** a square stage with a masked 40px grid, three concentric rings (dashed/solid/dashed), four `+` crosshairs, an orbit dot, a circular portrait, curved SVG text around it, four floating tech pills, a three-cell facts strip, and a rotated "Agentic engineering" badge.
 - **Rules instead of boxes:** most sections use 1px top/bottom borders rather than card containers. Cards are reserved for the project and the profile.
-- **Arrows:** `↗` for outbound/engagement, `↑` for back to top, `←` on article back links.
+- **Arrows:** `↗` for outbound/engagement, `↑` for back to top and collapsing a list, `↓` for expanding a list, `←` on article and project back links.
 
 ## 3.6 Motion and interaction
 
 - Nav underline scales in from the left on hover/active.
 - Arrow glyphs translate `(2–3px, -2–3px)` on hover.
 - Project card border and background lift one surface step.
+- The "See more projects" control is a quiet mono text link (no pill or border) that brightens on hover; its arrow flips from ↓ to ↑ when expanded.
 - Mobile nav slides/fades in; body scroll locks while open.
 - `prefers-reduced-motion: reduce` collapses scroll behaviour, animations, and transitions to near-zero duration.
 
@@ -328,7 +330,7 @@ Breakpoints are centralised in `css/responsive.css`:
 | --- | --- |
 | ≤1120px | Tighter nav gaps, smaller hero gap, profile card capped at 470px |
 | ≤920px | Header 64px; brand text hidden; hamburger menu; nav becomes a full-screen drawer; hero, section heads, about, projects, contact collapse to one column; stack 4→2 |
-| ≤700px | Editorial/blog rows reflow; hero and contact titles step down; timeline stacks |
+| ≤700px | Editorial/blog rows reflow; hero and contact titles step down; timeline and project-detail label columns stack |
 | ≤560px | Profile instrument scales down; stack 1 column; email wraps; footer stacks |
 | ≤400px | Further title and profile reductions |
 
@@ -485,7 +487,7 @@ portfolio/
 | `js/nav.js` | Open/close drawer, close on link click, Escape, close when crossing to desktop. |
 | `js/year.js` | Writes the current year into `#year`. |
 | `js/blog.js` | Fetches `/api/posts`, renders rows, handles loading/waking/empty/error+retry. |
-| `js/radar.js` | Fetches `/api/radar`, removes previously injected rows, prepends API rows above static discoveries; fails silently. |
+| `js/radar.js` | Fetches `/api/radar`, renders rows, handles loading/empty/error+retry. |
 | `js/post.js` | Reads `?slug=`, fetches the article, updates title/meta/canonical/OG, renders metadata, cover, and sanitized HTML; handles missing/error states. |
 
 ## 5.3 Generated versus source files
@@ -615,9 +617,9 @@ The admin dashboard is served by the API itself, not by GitHub Pages, and calls 
 | 001 | Hero / Profile | Static. Headline, intro, GitHub and email buttons, location/availability meta, and the profile instrument card. Profile facts: Philippines, Generative AI, Currently Learning. Tech pills: Python, LLMs, RAG, AI Agents. |
 | 002 | About | Static two-column: narrative copy and a spec list (Focus, Interests, Approach, Location). |
 | 003 | Projects | Static. One card ("Retrieval-Augmented Knowledge Base", status "In progress", tags Python/LLMs/RAG) linking to the GitHub profile, plus a dashed "More / Soon" note. The section note still says the grid expands in Phase 2. |
-| 004 | Research Radar | Four static editorial discoveries (non-interactive `<article>` rows with no href), plus API-driven featured posts prepended above them. |
+| 004 | Research Radar | Empty container filled at runtime from the API. Shows loading, empty, and error states. |
 | 005 | Blog | Empty container filled at runtime from the API. Shows loading, waking, empty, and error states. |
-| 006 | Tech Stack | Static four-group list: Languages, AI/ML, Web, Tools. |
+| 006 | Tech Stack | Static three-group list: Languages (JavaScript, HTML, CSS, SQL), Web (Node.js, Express, Supabase, Git), Tools (VS Code, OpenCode, Claude). |
 | 007 | Learning Journey | Static ordered timeline, 2023 → 2026. |
 | 008 | Contact | Static. Large closing statement, email link, GitHub/email aside, location. |
 
@@ -669,11 +671,11 @@ The admin dashboard is served by the API itself, not by GitHub Pages, and calls 
 **Implemented** in `js/radar.js`.
 
 - Fetches `GET {apiBase}/api/radar`.
-- Removes any previously injected API rows, then **prepends** new ones above the four static discoveries.
-- Included posts are rendered with the same editorial row component and are anchors (the static rows are not links).
+- Renders one anchor row per included post using the shared editorial row component.
 - Each API row is tagged `data-radar-post` for clean re-rendering.
 - Dates use month + year (e.g. "Dec 2026").
-- If the API fails, the static discoveries remain visible and no error is shown — deliberate graceful degradation.
+- States: "Loading signals…" on first load, "No signals yet." when the API returns no posts, and "Couldn't load signals right now." plus a working **Retry** button on failure.
+- Rendering uses `createElement` + `textContent`, so post text cannot inject markup.
 
 A post appears in Radar only when **all** of these are true:
 
@@ -681,7 +683,7 @@ A post appears in Radar only when **all** of these are true:
 2. `feature_in_radar = true`
 3. `category` is `Research` or `AI / Improvisation`
 
-Edits, category changes, unpublishing, and deletion appear on the next page load because the Radar reads live data. The four external discoveries are edited directly in `src/sections/research.html` and rebuilt.
+Edits, category changes, unpublishing, and deletion appear on the next page load because the Radar reads live data.
 
 ## 6.6 Theme
 
@@ -833,7 +835,7 @@ The site never computes this itself; it trusts `readingMinutes` from the API.
 | --- | --- | --- | --- | --- |
 | Blog list | "Loading posts…" | "Waking the blog service…" after 6s | "No posts published yet." | "Couldn't load posts right now." + Retry (visible) |
 | Article | "Loading article…" | "Waking the blog service…" after 6s | — | 404 message + back link; other errors + Retry + back link |
-| Radar | Static rows visible immediately | — | Static rows only | Static rows remain; no error shown |
+| Radar | "Loading signals…" | — | "No signals yet." | "Couldn't load signals right now." + Retry |
 | Admin | "Loading…" in list; button states | — | "No posts yet." | Toast with API message |
 
 ## 6.14 Security model
@@ -896,7 +898,7 @@ Delivered in `ac1372c` ("Build monochrome developer portfolio", 2 December 2026)
 - About, Projects, Research Radar, Blog shell, Tech Stack, Learning Journey, Contact,
 - footer,
 - responsive breakpoints and reduced-motion handling,
-- initial static Research Radar discoveries.
+- an empty Research Radar section shell (API-driven).
 
 ## 7.2 Phase 1.x — Refinements and modularisation (complete)
 
@@ -1136,7 +1138,7 @@ Removing a section means deleting its include, its file, its nav entry, and renu
 - Preserve graceful degradation:
   - Blog: visible loading, 6-second wake message, empty state, error + retry.
   - Article: loading, wake, 404, error + retry.
-  - Radar: fail silently and keep static rows.
+  - Radar: visible loading, empty state, error + retry.
 - Leave no console noise in production paths.
 - Keep `config.js` first in the script order on any page that fetches.
 
