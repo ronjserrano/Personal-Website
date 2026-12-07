@@ -2,7 +2,7 @@
 
 **Project:** Ronald John S. Serrano — Personal Portfolio
 **Document type:** Main technical and product reference
-**Last verified:** 6 December 2026
+**Last verified:** 7 December 2026
 **Documentation home:** Obsidian vault — `Project Web/Portfolio Documentation.md`
 **Published mirror:** GitHub — `portfolio/PORTFOLIO_DOCUMENTATION.md` in `ronjserrano/Personal-Website`
 **Source of truth:** the code in this repository and the companion API repository, plus the live deployments.
@@ -102,15 +102,16 @@ The site deliberately avoids:
 
 The guiding principle is **depth over volume**: a small set of well-understood projects, a few honest notes, and a system that is understood end to end.
 
-## 1.4 Live deployment (verified 5 December 2026)
+## 1.4 Live deployment (verified 7 December 2026)
 
 | Layer | URL | Host |
 | --- | --- | --- |
 | Public portfolio | `https://ronjserrano.github.io/Personal-Website/` | GitHub Pages |
 | Blog API | `https://personal-website-api-2cfd.onrender.com` | Render (free web service) |
-| Admin dashboard | `https://personal-website-api-2cfd.onrender.com/admin/` | Render, served by the API |
+| Admin dashboard (Blog + Projects) | `https://personal-website-api-2cfd.onrender.com/admin/` | Render, served by the API |
 | Health check | `https://personal-website-api-2cfd.onrender.com/api/health` | Render |
 | Example article | `https://ronjserrano.github.io/Personal-Website/post.html?slug=ai-advancement` | GitHub Pages |
+| Example project | `https://ronjserrano.github.io/Personal-Website/project.html?slug=<slug>` | GitHub Pages |
 
 There is **no custom domain**. The site lives on the GitHub Pages project URL.
 
@@ -118,8 +119,8 @@ There is **no custom domain**. The site lives on the GitHub Pages project URL.
 
 | Repository | Visibility | Role |
 | --- | --- | --- |
-| `ronjserrano/Personal-Website` | Public | Static site, source templates, build script, public blog rendering |
-| `ronjserrano/Personal-Website-API` | Private | Express API, Supabase schema, admin dashboard, tests, Render blueprint |
+| `ronjserrano/Personal-Website` | Public | Static site, source templates, build script, public blog and project rendering |
+| `ronjserrano/Personal-Website-API` | Private | Express API, Supabase schema and projects migration, admin dashboard, tests, Render blueprint |
 
 Local layout:
 
@@ -140,7 +141,14 @@ These are established decisions, not suggestions. Changing any of them requires 
 | --- | --- |
 | Public site architecture | Plain HTML/CSS/JS, no framework, no runtime build step |
 | Article URL | `post.html?slug=<slug>` (query parameter, not path routing) |
-| Blog scope | Blog only. No CMS for Projects, About, Tech Stack, or other sections |
+| Content scope | Blog and Projects only. No CMS for About, Tech Stack, or other sections |
+| Project statuses | `draft`, `in_progress`, `completed`; only the last two are public |
+| Project URL | `project.html?slug=<slug>` (query parameter, not path routing) |
+| Project detail | Purpose, Function, and Stack, followed by live/repository links |
+| Project ordering | In-progress first, then completed; newest first within each group |
+| Project list | First four cards visible; the rest behind "See more projects" |
+| Project fields | Title, summary, purpose, and function are plain text; stack is a string array |
+| Project links | Live and repository URLs are optional and must be `http(s)` |
 | Editor | Quill, pinned to `2.0.2` |
 | Validation | Zod `4.6.7`, strict object schemas |
 | Sanitization | `sanitize-html`, applied server-side before storage |
@@ -154,7 +162,7 @@ These are established decisions, not suggestions. Changing any of them requires 
 | Documentation | Authored in the Obsidian vault (`Project Web/`) and mirrored to GitHub under `portfolio/` |
 | Secrets | Environment variables only; `service_role` is never used or exposed |
 
-**Explicitly excluded** (do not add without a new decision): an AI assistant, GitHub API integration, search/filtering on the blog, CMS for non-blog sections, and a rebuild of the public site as a framework application.
+**Explicitly excluded** (do not add without a new decision): an AI assistant, GitHub API integration, search/filtering on the blog or projects, a CMS for About, Tech Stack, or other non-blog/project sections, and a rebuild of the public site as a framework application.
 
 ---
 
@@ -292,7 +300,7 @@ Recurring layout patterns:
 - **Hero:** two columns at roughly `1.02fr / 0.98fr`, collapsing at ≤920px.
 - **About:** `1.15fr / 0.85fr` copy and spec list.
 - **Projects:** two equal card columns; four cards are visible by default and the rest sit behind a "See more projects" toggle. A lone card spans the full row.
-- **Tech stack:** four columns → two → one.
+- **Tech stack:** three columns → two → one.
 - **Article:** single column capped at `760px` plus gutters.
 - **Project detail:** single column capped at `820px` plus gutters, with a `150px` label column for Purpose/Function/Stack that stacks at ≤700px.
 
@@ -329,7 +337,7 @@ Breakpoints are centralised in `css/responsive.css`:
 | Width | Change |
 | --- | --- |
 | ≤1120px | Tighter nav gaps, smaller hero gap, profile card capped at 470px |
-| ≤920px | Header 64px; brand text hidden; hamburger menu; nav becomes a full-screen drawer; hero, section heads, about, projects, contact collapse to one column; stack 4→2 |
+| ≤920px | Header 64px; brand text hidden; hamburger menu; nav becomes a full-screen drawer; hero, section heads, about, projects, contact collapse to one column; stack 3→2 |
 | ≤700px | Editorial/blog rows reflow; hero and contact titles step down; timeline and project-detail label columns stack |
 | ≤560px | Profile instrument scales down; stack 1 column; email wraps; footer stacks |
 | ≤400px | Further title and profile reductions |
@@ -364,23 +372,23 @@ The last Lighthouse audits (4 December 2026) reported **1.0** for accessibility,
 | --- | --- | --- |
 | HTML5 | Static generated files | Page structure |
 | CSS3 | Custom properties, Grid, Flexbox, `clamp()`, `text-wrap` | Visual system and responsive layout |
-| JavaScript | Browser-native, ES5-style IIFEs | Theme, nav, year, blog, radar, article rendering |
+| JavaScript | Browser-native, ES5-style IIFEs | Theme, nav, year, blog, radar, article, project list, and project detail rendering |
 | Node.js | Build-time only | Runs `build.mjs` |
-| `build.mjs` | Zero-dependency ESM script | Expands includes and tokens into `index.html` and `post.html` |
+| `build.mjs` | Zero-dependency ESM script | Expands includes and tokens into `index.html`, `post.html`, and `project.html` |
 | Geist / Geist Mono | Google Fonts | Typography |
 | GitHub Pages | Branch `main`, root folder | Static hosting |
 | GitHub | Public repository | Source control |
 
 There is **no package manager, bundler, transpiler, or framework** in the site repo. `js/*.js` files are served as written.
 
-## 4.2 Blog API and admin
+## 4.2 Blog, Projects, and admin API
 
 | Technology | Version | Purpose |
 | --- | --- | --- |
 | Node.js | `>=20` | Runtime |
 | Express | `^4.21.1` | HTTP server and routing |
 | `@supabase/supabase-js` | `^2.45.4` | Postgres, Auth, Storage client |
-| Supabase | Hosted | PostgreSQL database, authentication, object storage |
+| Supabase | Hosted | PostgreSQL database (`posts`, `projects`), authentication, object storage |
 | Zod | `4.6.7` (pinned) | Request validation |
 | `sanitize-html` | `^2.13.1` | Server-side rich-text sanitization |
 | Quill | `2.0.2` (pinned) | Admin rich-text editor |
@@ -389,7 +397,7 @@ There is **no package manager, bundler, transpiler, or framework** in the site r
 | `cors` | `^2.8.5` | Origin allowlist |
 | `express-rate-limit` | `^7.4.1` | API and login throttling |
 | `dotenv` | `^16.4.5` | Local environment loading |
-| `supertest` + `node:test` | dev | API tests (45 passing) |
+| `supertest` + `node:test` | dev | API tests (57 passing) |
 
 Quill is pinned because `2.0.3` carries an unpatched advisory in an HTML-export API this project does not use; pinning keeps `npm audit` clean.
 
@@ -422,7 +430,8 @@ Render free instances sleep after roughly 15 minutes of inactivity. The first re
 portfolio/
   index.html              Generated home page — do not edit by hand
   post.html               Generated article page — do not edit by hand
-  build.mjs               Expands src/ into the two pages
+  project.html            Generated project detail page — do not edit by hand
+  build.mjs               Expands src/ into the three pages
   README.md               Short contributor guide
   PORTFOLIO_DOCUMENTATION.md  This document
   assets/
@@ -436,6 +445,7 @@ portfolio/
     editorial.css         Radar/blog rows, Tech Stack, Learning Journey
     contact.css           Contact section and footer
     post.css              Article page
+    project.css           Project detail page
     responsive.css        All breakpoints and reduced-motion handling
   js/
     config.js             Chooses API base URL by host
@@ -445,10 +455,13 @@ portfolio/
     blog.js               Home blog list rendering and states
     radar.js              Merges API posts into Research Radar
     post.js               Article page rendering and states
+    projects.js           Home project grid rendering, four-card cap, and toggle
+    project.js            Project detail rendering, metadata, and link actions
   src/
     layout.html           Home page shell
     pages/
       post.html           Article page shell
+      project.html        Project detail page shell
     partials/
       header.html         Shared header/nav (tokenised links)
       footer.html         Shared footer
@@ -470,6 +483,7 @@ portfolio/
 | `build.mjs` | Resolves `<!-- include: ... -->` directives, applies `{{token}}` replacements, writes a generated banner plus the page. Detects circular includes. Normalises CRLF to LF internally. |
 | `src/layout.html` | Home `<head>`, theme bootstrap script, CSS order, header/footer includes, all eight section includes, script order. |
 | `src/pages/post.html` | Article `<head>` (article OG tags, empty canonical), article skeleton, state panel, header/footer includes, article script. |
+| `src/pages/project.html` | Project detail `<head>` (project OG tags, empty canonical), detail skeleton (Purpose, Function, Stack, actions), state panel, header/footer includes, project script. |
 | `src/partials/header.html` | Brand, primary nav (six links), theme toggle, mobile toggle. Uses `{{base}}` and `{{home-active}}`. |
 | `src/partials/footer.html` | Copyright with `#year`, location line, back-to-top link. |
 | `src/sections/*.html` | One section each, with stable `id`s used by the nav. |
@@ -477,10 +491,11 @@ portfolio/
 | `css/base.css` | Box-sizing reset, body type, link/button resets, `::selection`, focus ring, skip link, `.container`, `.visually-hidden`. |
 | `css/header.css` | Sticky translucent header, brand mark, nav underline, theme/nav buttons, hamburger transforms. |
 | `css/hero.css` | Hero grid, title, intro, buttons, meta, and the entire profile card instrument. |
-| `css/sections.css` | `.section`, `.section-head`, index/title/note, `.tag`, About grid, Projects grid and note card. |
+| `css/sections.css` | `.section`, `.section-head`, index/title/note, `.tag`, About grid, project cards and grid, status dots, and the "See more projects" toggle. |
 | `css/editorial.css` | Radar and blog row grids, list states, retry button, Tech Stack grid, timeline. |
 | `css/contact.css` | Contact layout and footer. (The article page loads this file for footer styles.) |
 | `css/post.css` | Article state panel, head, cover, body typography, Quill list/code/alignment output, footer. |
+| `css/project.css` | Project detail layout, Purpose/Function/Stack blocks, action buttons, and the ≤700px stack. |
 | `css/responsive.css` | Breakpoints 1120/920/700/560/400 and reduced motion. Loaded last. |
 | `js/config.js` | Sets `window.PORTFOLIO_CONFIG.apiBaseUrl`: local hosts/file → `http://localhost:3000`, everything else → the Render URL. |
 | `js/theme.js` | Toggle handler, aria state, `localStorage` persistence, theme-color meta. |
@@ -489,10 +504,12 @@ portfolio/
 | `js/blog.js` | Fetches `/api/posts`, renders rows, handles loading/waking/empty/error+retry. |
 | `js/radar.js` | Fetches `/api/radar`, renders rows, handles loading/empty/error+retry. |
 | `js/post.js` | Reads `?slug=`, fetches the article, updates title/meta/canonical/OG, renders metadata, cover, and sanitized HTML; handles missing/error states. |
+| `js/projects.js` | Fetches `/api/projects`, renders the project cards, caps the list at four, and drives the "See more projects" toggle; handles loading/waking/empty/error+retry. |
+| `js/project.js` | Reads `?slug=`, fetches the project, updates title/meta/canonical/OG, renders status, Purpose, Function, Stack, and safe live/repository links; handles missing/error states. |
 
 ## 5.3 Generated versus source files
 
-`index.html` and `post.html` are **build artifacts committed to the repository**, because GitHub Pages serves static files from the repo root. They begin with:
+`index.html`, `post.html`, and `project.html` are **build artifacts committed to the repository**, because GitHub Pages serves static files from the repo root. They begin with:
 
 ```html
 <!-- Generated by build.mjs from src/. Edit src/ and run: node build.mjs -->
@@ -504,12 +521,13 @@ portfolio/
 
 `build.mjs`:
 
-1. Defines two pages:
+1. Defines three pages:
 
    | Output | Template | Tokens |
    | --- | --- | --- |
    | `index.html` | `src/layout.html` | `base: ""`, `home-active: " is-active"` |
    | `post.html` | `src/pages/post.html` | `base: "index.html"`, `home-active: ""` |
+   | `project.html` | `src/pages/project.html` | `base: "index.html"`, `home-active: ""` |
 
 2. Expands full-line include comments:
 
@@ -534,10 +552,11 @@ The order in both page heads is significant:
 
 ```
 tokens.css → base.css → header.css → hero.css → sections.css
-→ editorial.css → contact.css → post.css (article only) → responsive.css
+→ editorial.css → contact.css → post.css (article only) → project.css (project only)
+→ responsive.css
 ```
 
-`responsive.css` must remain last so breakpoint overrides win. If a new stylesheet is added, include it in both `src/layout.html` and `src/pages/post.html` (unless it is page-specific) before `responsive.css`, then rebuild.
+`responsive.css` must remain last so breakpoint overrides win. If a new stylesheet is added, include it in `src/layout.html` and the relevant page shell (`src/pages/post.html`, `src/pages/project.html`) before `responsive.css`, then rebuild.
 
 ## 5.6 API repository tree
 
@@ -548,16 +567,16 @@ Personal-Website-API/
   .env.example
   README.md                  (setup/deployment guide; see maintenance note)
   admin/
-    index.html               Login view, post list, editor, preview dialog
+    index.html               Login view; Blog/Projects tabs, lists, editors, preview
     admin.css                Admin-only styling
-    admin.js                 Login, CRUD, upload, preview, toasts
+    admin.js                 Login, tab state, post/project CRUD, upload, preview, toasts
   src/
     server.js                Config load, Supabase repository, listen, graceful shutdown
     app.js                   Express app: helmet CSP, CORS, JSON, rate limits,
                              static admin + Quill vendor, routes, error handling
     config.js                Env parsing and validation
     lib/
-      constants.js           Categories, radar categories, statuses
+      constants.js           Categories, radar categories, post statuses, project statuses
       errors.js              AppError + asyncHandler
       sanitize.js            Allowed tags/attributes, link hardening
       slug.js                Slugify + unique suffixing
@@ -568,14 +587,17 @@ Personal-Website-API/
       errors.js              404 and error response shape
       upload.js              Multer MIME/size limits
     routes/
-      public.js              /posts, /posts/:slug, /radar
-      admin.js               Login, session, CRUD, status, uploads
+      public.js              /posts, /posts/:slug, /radar, /projects, /projects/:slug
+      admin.js               Login, session, post/project CRUD, status, uploads
   supabase/
     schema.sql               Tables, indexes, RLS, trigger, storage bucket, admin seed
+    migrations/
+      001_projects.sql       Projects table, indexes, RLS policies, timestamp trigger
   tests/
     api.test.js
     config-cors.test.js
     lib.test.js
+    projects.test.js
     radar.test.js
     support/                 Memory repository, test context
 ```
@@ -588,6 +610,7 @@ The site has no build-time dependency on the API. They meet only at runtime:
 Browser (GitHub Pages)
   → js/config.js chooses the API base
   → fetch /api/posts, /api/radar, /api/posts/:slug
+  → fetch /api/projects, /api/projects/:slug
   → Render (Express) validates/CORS-checks
   → Supabase (RLS-scoped anon or user JWT)
 ```
@@ -616,14 +639,42 @@ The admin dashboard is served by the API itself, not by GitHub Pages, and calls 
 | --- | --- | --- |
 | 001 | Hero / Profile | Static. Headline, intro, GitHub and email buttons, location/availability meta, and the profile instrument card. Profile facts: Philippines, Generative AI, Currently Learning. Tech pills: Python, LLMs, RAG, AI Agents. |
 | 002 | About | Static two-column: narrative copy and a spec list (Focus, Interests, Approach, Location). |
-| 003 | Projects | Static. One card ("Retrieval-Augmented Knowledge Base", status "In progress", tags Python/LLMs/RAG) linking to the GitHub profile, plus a dashed "More / Soon" note. The section note still says the grid expands in Phase 2. |
+| 003 | Projects | Empty container filled at runtime from the API. Renders in-progress and completed projects as cards, four at a time, with a "See more projects" toggle. Shows loading, waking, empty, and error states. Each card links to `project.html?slug=…`. |
 | 004 | Research Radar | Empty container filled at runtime from the API. Shows loading, empty, and error states. |
 | 005 | Blog | Empty container filled at runtime from the API. Shows loading, waking, empty, and error states. |
 | 006 | Tech Stack | Static three-group list: Languages (JavaScript, HTML, CSS, SQL), Web (Node.js, Express, Supabase, Git), Tools (VS Code, OpenCode, Claude). |
 | 007 | Learning Journey | Static ordered timeline, 2023 → 2026. |
 | 008 | Contact | Static. Large closing statement, email link, GitHub/email aside, location. |
 
-## 6.3 Blog list
+## 6.3 Projects section
+
+**Implemented** in `js/projects.js` and `src/sections/projects.html`.
+
+- Fetches `GET {apiBase}/api/projects` with `Accept: application/json`.
+- Renders one anchor card per project: index label (`Project / 001`), status badge, title, optional summary, stack tags, and a "View project ↗" text link.
+- Cards link to `project.html?slug=<encoded slug>`.
+- Only `in_progress` and `completed` projects are returned; the API never exposes drafts.
+- Ordering comes from the API: in-progress first, then completed, newest first within each group.
+- The first **four** cards are visible; if more exist, a quiet mono **See more projects** link expands the rest and flips to **Show fewer projects**. The control uses the same text-link treatment as the notes links.
+- A lone project spans the full grid width.
+- States: "Loading projects…" initially, "Waking the project service…" after 6 seconds, "No projects published yet." for an empty array, and "Couldn't load projects right now." plus a working **Retry** button on failure.
+- Rendering uses `createElement` + `textContent`; project text cannot inject markup.
+
+### Project detail page
+
+**Implemented** in `js/project.js` and `src/pages/project.html`.
+
+- URL: `project.html?slug=<slug>`.
+- On load shows "Loading project…"; after 6 seconds "Waking the project service…".
+- Fetches `GET {apiBase}/api/projects/:slug`.
+- On success updates `document.title`, meta description, `og:title`/`og:description`, and a canonical URL (http/https only), then renders the status pill, title, optional summary, and the blocks in order: **Purpose**, **Function**, **Stack**.
+- **Visit project ↗** appears when `liveUrl` is set; **View source ↗** appears when `repoUrl` is set. Both open in a new tab with `rel="noopener noreferrer"` and are rejected unless they parse as `http:` or `https:`.
+- If neither link exists, the page shows "No public links for this project yet."
+- On 404: "That project doesn't exist, or it isn't published." plus a back link. Network/server failures offer **Retry**.
+- Missing `slug`: "No project was specified."
+- Rendering uses `createElement` + `textContent`.
+
+## 6.4 Blog list
 
 **Implemented** in `js/blog.js`.
 
@@ -644,7 +695,7 @@ The admin dashboard is served by the API itself, not by GitHub Pages, and calls 
 - Rendering uses `createElement` + `textContent`, so post text cannot inject markup.
 - The `.blog-list:empty` rule removes the top rule when there is nothing to show.
 
-## 6.4 Article page
+## 6.5 Article page
 
 **Implemented** in `js/post.js` and `src/pages/post.html`.
 
@@ -666,7 +717,7 @@ The admin dashboard is served by the API itself, not by GitHub Pages, and calls 
 - Back links return to `index.html#blog`.
 - Article typography supports headings, paragraphs, lists, blockquotes, links, images, figures/captions, inline code, fenced code, rules, Quill indentation, Quill alignment classes, and Quill list markup (`data-list`, `ql-ui`, `ql-code-block`).
 
-## 6.5 Research Radar
+## 6.6 Research Radar
 
 **Implemented** in `js/radar.js`.
 
@@ -685,7 +736,7 @@ A post appears in Radar only when **all** of these are true:
 
 Edits, category changes, unpublishing, and deletion appear on the next page load because the Radar reads live data.
 
-## 6.6 Theme
+## 6.7 Theme
 
 **Implemented.**
 
@@ -696,7 +747,7 @@ Edits, category changes, unpublishing, and deletion appear on the next page load
 - `theme-color` meta matches the active theme.
 - Article page uses the same mechanism.
 
-## 6.7 Admin dashboard
+## 6.8 Admin dashboard
 
 **Implemented**, served at `/admin/` by the API.
 
@@ -709,6 +760,28 @@ Edits, category changes, unpublishing, and deletion appear on the next page load
 - Login is rate-limited to 10 attempts per 15 minutes, counting failures only.
 - There is no sign-up route or UI; the Supabase setup instructions disable public registration.
 - The page is `noindex, nofollow`.
+
+### Tabs
+
+- One dashboard with two tabs: **Blog** and **Projects**. The selected tab is tracked in `sessionStorage["pw_admin_tab"]` and restored on reload.
+- Each tab owns its own list, editor, and actions; switching tabs does not discard unsaved edits in the other tab.
+
+### Project management
+
+- The Projects tab lists **all** projects, drafts included, newest-updated first. Each item shows title, status badge, and last-updated date.
+- Create, edit, save, delete (with confirmation), and set status to Draft, In progress, or Completed.
+- Slug is generated on creation from the title using the same rules as posts, displayed as `project.html?slug=…`, and is immutable after creation.
+- Fields:
+  - Title (required, ≤200),
+  - Short summary (≤400),
+  - Status (`draft`, `in_progress`, `completed`),
+  - Stack as comma-separated tags (max 20; trimmed, de-duplicated, ≤40 chars each),
+  - Live URL (optional, must be `http(s)`),
+  - Repository URL (optional, must be `http(s)`),
+  - Purpose (plain text, ≤4000),
+  - Function (plain text, ≤4000).
+- Only the API decides what is public: drafts never leave the admin, and the public detail page 404s for drafts.
+- Deleting a project is permanent; there is no archive state.
 
 ### Post management
 
@@ -752,7 +825,7 @@ Edits, category changes, unpublishing, and deletion appear on the next page load
 - Save button disables while saving; delete is disabled for unsaved posts.
 - The layout is a sidebar + editor; it is styled separately from the public site.
 
-## 6.8 Public API
+## 6.9 Public API
 
 Base: `{API}/api`. No authentication. Published content only.
 
@@ -762,10 +835,14 @@ Base: `{API}/api`. No authentication. Published content only.
 | `GET` | `/posts` | `{ posts: [...] }` — published, newest first, limit 100, no `contentHtml` in the JSON |
 | `GET` | `/posts/:slug` | `{ post: {...} }` with `contentHtml`; 404 for drafts/unknown |
 | `GET` | `/radar` | `{ posts: [...] }` — published + featured + eligible category, newest first, limit 20 |
+| `GET` | `/projects` | `{ projects: [...] }` — `in_progress` and `completed` only, in-progress first then completed, newest first within each group, limit 100 |
+| `GET` | `/projects/:slug` | `{ project: {...} }` with Purpose and Function text; 404 for drafts/unknown |
 
 Post objects expose: `id`, `slug`, `title`, `description`, `coverImageUrl`, `category`, `status`, `featureInRadar`, `publishedAt`, `createdAt`, `updatedAt`, `readingMinutes`, and — only for the single-post endpoint — `contentHtml`.
 
-## 6.9 Admin API
+Project objects expose: `id`, `slug`, `title`, `summary`, `purpose`, `functionText`, `stack` (string array), `status`, `liveUrl`, `repoUrl`, `createdAt`, and `updatedAt`. `status` is never `draft` on the public endpoints.
+
+## 6.10 Admin API
 
 Base: `{API}/api/admin`. All routes except login require `Authorization: Bearer <access_token>`.
 
@@ -779,6 +856,12 @@ Base: `{API}/api/admin`. All routes except login require `Authorization: Bearer 
 | `PUT` | `/posts/:id` | Update any subset of fields |
 | `PATCH` | `/posts/:id/status` | Publish/unpublish |
 | `DELETE` | `/posts/:id` | Delete (204) |
+| `GET` | `/projects` | All projects, drafts included |
+| `GET` | `/projects/:id` | One project |
+| `POST` | `/projects` | Create (server generates the unique slug) |
+| `PUT` | `/projects/:id` | Update any subset of fields |
+| `PATCH` | `/projects/:id/status` | Set `draft`, `in_progress`, or `completed` |
+| `DELETE` | `/projects/:id` | Delete (204) |
 | `POST` | `/uploads` | Cover upload (multipart, field `file`) |
 
 Errors use one shape:
@@ -789,7 +872,7 @@ Errors use one shape:
 
 Common codes: `validation_error` (422), `invalid_credentials` / `unauthorized` (401), `forbidden` / `cors_denied` (403), `not_found` (404), `slug_taken` (409), `unsupported_media_type` (415), `rate_limited` (429), `database_error` / `upload_failed` (502).
 
-## 6.10 Data model
+## 6.11 Data model
 
 `public.posts`:
 
@@ -810,9 +893,29 @@ Common codes: `validation_error` (422), `invalid_credentials` / `unauthorized` (
 
 Indexes: `(status, published_at desc)`, `(category)`, and a partial index on `feature_in_radar` for published rows.
 
+`public.projects`:
+
+| Column | Type | Rules |
+| --- | --- | --- |
+| `id` | uuid | Primary key, `gen_random_uuid()` |
+| `slug` | text | Unique; `^[a-z0-9]+(?:-[a-z0-9]+)*$` |
+| `title` | text | 1–200 characters |
+| `summary` | text | Default `''`, ≤400 |
+| `purpose` | text | Default `''`, ≤4000 |
+| `function_text` | text | Default `''`, ≤4000 |
+| `stack` | text[] | Default `{}`, ≤20 items |
+| `status` | text | `draft`, `in_progress`, or `completed`; default `draft` |
+| `live_url` / `repo_url` | text | Nullable; must be `http(s)` when present |
+| `created_by` | uuid | References `auth.users`, defaults to `auth.uid()` |
+| `created_at` / `updated_at` | timestamptz | Trigger maintains `updated_at` |
+
+Indexes: `(status, created_at desc)` and `(updated_at desc)`.
+
+RLS: anonymous and authenticated visitors can select rows whose status is `in_progress` or `completed`, or any row when `is_admin()`; insert/update/delete require an admin from `public.admins`.
+
 Related tables: `public.admins` (user id allowlist) and the `covers` storage bucket (public read, admin write, 5 MB, JPEG/PNG/WebP/GIF).
 
-## 6.11 Reading time
+## 6.12 Reading time
 
 Computed in `repository-supabase.js` for every returned post:
 
@@ -823,22 +926,26 @@ Computed in `repository-supabase.js` for every returned post:
 
 The site never computes this itself; it trusts `readingMinutes` from the API.
 
-## 6.12 Validation, sanitization, and slugs
+## 6.13 Validation, sanitization, and slugs
 
 - **Validation:** Zod `.strict()` schemas reject unknown fields. Title 1–200, description ≤500, HTML ≤512 KB, category/status enums, `publishedAt` ISO datetime with offset (or null), cover URL must be a URL, `''`, or null. Empty updates are rejected.
 - **Sanitization:** before storage, `sanitize-html` allows a fixed tag list (`h1–h4`, `p`, `br`, `hr`, strong/em/underline/strike, `blockquote`, lists, `a`, `img`, `pre`, `code`, `span`, `div`, `figure`, `figcaption`), a fixed attribute allowlist, and `ql-*` classes. Scripts, event handlers, and unsafe schemes are removed. Links are forced to `rel="noopener noreferrer"` and `target="_blank"` unless explicitly `_self`.
 - **Slugs:** NFKD normalisation, accents stripped, lowercased, apostrophes removed, non-alphanumerics collapsed to hyphens, trimmed to 80 characters, fallback `post`, then suffixed `-2`, `-3`, … until unique.
+- **Project validation:** title 1–200, summary ≤400, purpose and function ≤4000 characters, stack is at most 20 tags (1–40 characters each), status is one of `PROJECT_STATUSES`, and live/repository URLs must parse as `http:` or `https:`. `''` and `null` are accepted for either URL. Empty updates are rejected.
+- **Project sanitization:** project fields are stored and rendered as plain text. The admin and API never accept HTML for `purpose` or `functionText`, so the public page uses `textContent` with nothing to sanitize.
 
-## 6.13 Loading, empty, and error states
+## 6.14 Loading, empty, and error states
 
 | Surface | Loading | Slow / cold start | Empty | Failure |
 | --- | --- | --- | --- | --- |
 | Blog list | "Loading posts…" | "Waking the blog service…" after 6s | "No posts published yet." | "Couldn't load posts right now." + Retry (visible) |
 | Article | "Loading article…" | "Waking the blog service…" after 6s | — | 404 message + back link; other errors + Retry + back link |
 | Radar | "Loading signals…" | — | "No signals yet." | "Couldn't load signals right now." + Retry |
-| Admin | "Loading…" in list; button states | — | "No posts yet." | Toast with API message |
+| Projects | "Loading projects…" | "Waking the project service…" after 6s | "No projects published yet." | "Couldn't load projects right now." + Retry |
+| Project detail | "Loading project…" | "Waking the project service…" after 6s | — | 404 message + back link; other errors + Retry + back link |
+| Admin | "Loading…" in list; button states | — | "No posts yet." / "No projects yet." | Toast with API message |
 
-## 6.14 Security model
+## 6.15 Security model
 
 **Implemented.**
 
@@ -854,7 +961,7 @@ The site never computes this itself; it trusts `readingMinutes` from the API.
 - **Admin hardening:** `noindex, nofollow`, no sign-up, token in `sessionStorage`, immediate sign-out on 401.
 - **Secrets:** `.env` is gitignored; only variable names are documented. Render stores values as environment variables.
 
-## 6.15 Feature status summary
+## 6.16 Feature status summary
 
 | Feature | Status |
 | --- | --- |
@@ -872,9 +979,13 @@ The site never computes this itself; it trusts `readingMinutes` from the API.
 | Server-side validation, sanitization, RLS | Implemented |
 | Hosted API + admin on Render | Implemented |
 | GitHub Pages deployment | Implemented |
-| Projects grid expansion | Signposted only ("Phase 2") |
+| Projects section from API | Implemented |
+| Project detail page with shareable slug URL | Implemented |
+| Admin projects tab and project CRUD | Implemented |
+| Project statuses and draft privacy | Implemented |
+| Four-card project list with "See more projects" toggle | Implemented |
 | Blog search/filtering | Not in scope |
-| CMS for non-blog sections | Not in scope |
+| CMS for non-blog/project sections | Not in scope |
 | AI assistant / GitHub API integration | Not in scope |
 | Custom domain | Proposal |
 | Sitemap / robots.txt / RSS | Proposal |
@@ -883,7 +994,7 @@ The site never computes this itself; it trusts `readingMinutes` from the API.
 
 # 7. Development Roadmap
 
-Phase labels are not centrally tracked. Two are visible in the repository: `css/tokens.css` says "Phase 1: structure, visual system, responsive layout", and `src/sections/projects.html` says "The grid expands in Phase 2". The blog work was tracked as a separate phase (referred to as Phase 3 in project planning). The roadmap below reconstructs what actually happened, in order.
+Phase labels are not centrally tracked. One is visible in the repository: `css/tokens.css` says "Phase 1: structure, visual system, responsive layout". The blog work was tracked as a separate phase (referred to as Phase 3 in project planning), and the Projects expansion shipped as a follow-on to that. The roadmap below reconstructs what actually happened, in order.
 
 ## 7.1 Phase 1 — Foundation (complete)
 
@@ -914,13 +1025,18 @@ Delivered in `ac1372c` ("Build monochrome developer portfolio", 2 December 2026)
 
 After this phase, the site was still fully static, and `index.html` was generated from `src/`.
 
-## 7.3 Phase 2 — Projects expansion (signposted, not implemented)
+## 7.3 Phase 2 — Projects expansion (complete)
 
-`src/sections/projects.html` still reads:
+The original static section held one card and a dashed "More / Soon" note. The expansion replaced it with an API-backed system:
 
-> Placeholder / The grid expands in Phase 2
+- `public.projects` table, migration `supabase/migrations/001_projects.sql`, RLS, and timestamp trigger.
+- Public `GET /api/projects` and `GET /api/projects/:slug`; admin CRUD and status routes.
+- Zod project schemas, slug generation, and an in-memory test repository.
+- Admin **Projects** tab with list, editor, delete, and draft/in-progress/completed status.
+- Public project cards with four-at-a-time visibility and a "See more projects" toggle.
+- Dedicated `project.html?slug=…` page showing Purpose, Function, Stack, then live/repository links.
 
-The current section contains **one** project card plus a dashed "More / Soon" note. No additional project data, layout, filtering, or case-study template exists. This phase has no code, design, or schedule attached to it in the repository.
+Delivered on the `feature/projects-cms` branches and merged into both `main` branches with `--no-ff` (`42d5d7c` site, `d1ba957` API).
 
 ## 7.4 Phase 3 — Blog platform (complete)
 
@@ -970,15 +1086,15 @@ These were real production bugs found during live verification and fixed with re
 | Area | State |
 | --- | --- |
 | Static portfolio | Complete and live |
-| Blog backend and admin | Complete, deployed, 45/45 tests passing |
+| Blog backend and admin | Complete, deployed, 57/57 tests passing |
 | Public blog and Radar | Complete and live |
-| Content | One published test post exists; no real articles yet |
-| Projects section | Single project; Phase 2 is still only a placeholder |
+| Projects API, admin tab, and public pages | Complete, deployed; 57/57 tests passing |
+| Content | One published test post exists; the Projects table is empty until the owner adds projects |
 | Operations | No CI; manual tests; Render free-tier cold starts |
 
 ## 7.7 Next milestones
 
-No phase is formally scheduled. The only milestone explicitly signposted by the code is the **Projects grid expansion** (Phase 2). Recommended next steps are listed as proposals in Section 8; none of them is agreed until the owner decides.
+No phase is formally scheduled. The Projects expansion and the blog platform are both complete. Recommended next steps are listed as proposals in Section 8; none of them is agreed until the owner decides. The immediate operational task is adding real projects through the admin, since the public list is currently empty.
 
 ---
 
@@ -991,7 +1107,7 @@ Everything in this section is a **proposal**. Nothing here is implemented, sched
 | Idea | Why it fits | Notes / dependencies |
 | --- | --- | --- |
 | Replace the test post with a real first article | The blog currently shows placeholder content publicly | No code changes; use the admin |
-| Publish project case studies | Directly completes the signposted Phase 2 | Needs a design for the expanded grid and a decision on case-study pages |
+| Fill the Projects list with real case studies | The Projects system is live but the table is empty | No code changes; use the admin Projects tab |
 | Add an RSS/Atom feed | Readers and aggregators can follow the blog without a platform | Generate a static `feed.xml` at build time from an API snapshot, or serve it from the API |
 | Series or related posts | Helps longer technical writing | Requires a taxonomy decision (series field or tags) and schema changes |
 | Draft preview links | Share a private preview before publishing | Needs signed, expiring URLs or an authenticated preview route |
@@ -1000,11 +1116,11 @@ Everything in this section is a **proposal**. Nothing here is implemented, sched
 
 | Idea | Why it fits | Notes |
 | --- | --- | --- |
-| `robots.txt` and `sitemap.xml` | The site currently has neither; search engines have no map | Static files at the repo root; article URLs use a query string, so include them explicitly |
+| `robots.txt` and `sitemap.xml` | The site currently has neither; search engines have no map | Static files at the repo root; article and project URLs use a query string, so include them explicitly |
 | Per-article Open Graph images | Articles currently have OG title/description but no image | Could generate static cards at publish time or use a simple branded default |
 | Structured data (JSON-LD) | Improves article rich results | Must be injected client-side today, which limits crawler support |
 | Custom domain | More professional than a GitHub Pages project URL | Requires purchase, DNS, and a Pages custom-domain setting; also update `PUBLIC_ORIGIN` |
-| Pre-rendered article HTML or edge rendering | Social scrapers and non-JS crawlers currently see generic meta tags | The largest architectural change in this list; would replace or supplement the query-param page |
+| Pre-rendered article or project HTML, or edge rendering | Social scrapers and non-JS crawlers currently see generic meta tags | The largest architectural change in this list; would replace or supplement the query-param pages |
 
 ## 8.3 Performance and resilience
 
@@ -1030,7 +1146,7 @@ Everything in this section is a **proposal**. Nothing here is implemented, sched
 Do **not** treat these as backlog items without a new decision:
 
 - Blog search or category filters (the typographic list is intentional).
-- A CMS for Projects, About, Tech Stack, or any non-blog section.
+- A CMS for About, Tech Stack, or any section other than Blog and Projects.
 - An AI assistant or chat interface on the portfolio.
 - GitHub API integration (repositories are linked manually).
 - Rebuilding the public site as a React/Next/Vue application.
@@ -1042,13 +1158,13 @@ Do **not** treat these as backlog items without a new decision:
 
 ## 9.1 Golden rules
 
-1. **Edit `src/`, never the generated pages.** `index.html` and `post.html` are outputs.
+1. **Edit `src/`, never the generated pages.** `index.html`, `post.html`, and `project.html` are outputs.
 2. **Keep the public site framework-free.** Plain HTML, CSS, and browser JavaScript only.
 3. **Stay monochrome.** No new accent colours; use tokens.
 4. **The API is the only dynamic data source.** Do not hardcode posts into the site.
 5. **Sanitize on the server, render the trusted copy.** The only `innerHTML` in the public site is the article body returned by the API.
 6. **Never expose `service_role`.** The anon/publishable key is the only Supabase key allowed in the API and browser.
-7. **Do not silently widen scope.** Search, AI assistants, non-blog CMS, and GitHub integration are excluded by decision.
+7. **Do not silently widen scope.** Search, AI assistants, CMS beyond Blog/Projects, and GitHub integration are excluded by decision.
 8. **Verify before declaring done.** Build, run, test the states, and check both themes and mobile width.
 
 ## 9.2 Standard editing workflow
@@ -1149,12 +1265,15 @@ Removing a section means deleting its include, its file, its nav entry, and renu
 - Generate slugs only on create; do not silently change a slug on update.
 - Perform admin database work with the caller's JWT (`clientFor(token)`), never with elevated credentials.
 - Return the standard error envelope via `AppError`.
-- Keep categories and statuses in sync across four places:
-  1. `supabase/schema.sql` check constraints,
-  2. `src/lib/constants.js`,
-  3. the admin `<select>` in `admin/index.html`,
+- Keep categories, post statuses, and project statuses in sync across four places:
+  1. the Supabase schema/migration check constraints,
+  2. `src/lib/constants.js` (`CATEGORIES`, `STATUSES`, `PROJECT_STATUSES`, `PUBLIC_PROJECT_STATUSES`),
+  3. the admin `<select>` elements in `admin/index.html`,
   4. this documentation.
 - Radar categories live only in `RADAR_CATEGORIES`; changing them changes the public Radar.
+- Public project visibility lives only in `PUBLIC_PROJECT_STATUSES` (`in_progress`, `completed`); never widen it to include `draft`.
+- Generate project slugs with the same helper as posts, and only on create.
+- Project text fields are plain text, not HTML; do not start sanitizing or rendering them as markup without a new decision.
 - Add or update tests for any behavioural change. Tests use an in-memory repository and need no Supabase credentials.
 - Never log secrets or full tokens.
 
@@ -1162,9 +1281,9 @@ Removing a section means deleting its include, its file, its nav entry, and renu
 
 Adding a field or category requires, at minimum:
 
-1. schema change (column/constraint),
-2. Zod schema,
-3. `INPUT_TO_COLUMN` mapping and `mapRow` output,
+1. schema change (column/constraint or a new migration),
+2. Zod schema (`validate.js`),
+3. `INPUT_TO_COLUMN`/`PROJECT_INPUT_TO_COLUMN` mapping and the `mapRow`/`mapProjectRow` output,
 4. admin form field and payload,
 5. public renderer (if displayed),
 6. tests,
@@ -1191,18 +1310,21 @@ When API and site changes are coupled:
 3. Update `js/config.js` if the API URL changed.
 4. Rebuild the site (`node build.mjs`).
 5. Commit and push the site to `main`; GitHub Pages publishes.
-6. Verify `/api/health`, `/api/posts`, `/api/radar`, an article, and the admin login.
+6. Verify `/api/health`, `/api/posts`, `/api/radar`, `/api/projects`, an article, a project detail page, and the admin login.
 
 Never publish a site build that points at an API which is not live; visitors would see the error state.
+
+If the Projects migration has not run, `/api/projects` returns a 502 `database_error` (`PGRST205`); apply `supabase/migrations/001_projects.sql` before deploying API code that queries it.
 
 ## 9.10 Pre-commit checklist
 
 - [ ] `node build.mjs` run and generated pages committed.
-- [ ] No edits to `index.html` / `post.html` outside the build output.
+- [ ] No edits to `index.html` / `post.html` / `project.html` outside the build output.
 - [ ] Light and dark themes checked.
 - [ ] 390px mobile width checked for overflow.
 - [ ] Keyboard: skip link, focus rings, mobile menu, Escape.
-- [ ] Blog/Radar/Article states checked (success, empty, failure).
+- [ ] Blog/Radar/Article/Projects/Project-detail states checked (success, empty, failure).
+- [ ] Project drafts confirmed absent from `/api/projects` and returning 404 at `/api/projects/:slug`.
 - [ ] `npm test` passes in the API repo for backend changes.
 - [ ] No secrets, tokens, or `.env` content staged.
 - [ ] If documentation changed: the vault note was updated and mirrored to `portfolio/` in the same change.
@@ -1340,10 +1462,12 @@ PUBLIC_ORIGIN=https://ronjserrano.github.io,http://localhost:8000
 
 1. Create the admin user in **Authentication → Users** (auto-confirm).
 2. Run `supabase/schema.sql` in the SQL editor. It creates tables, indexes, RLS, the timestamp trigger, the `covers` bucket, and seeds the admin by email.
-3. Disable public sign-ups (**Authentication → Providers → Email**).
-4. Confirm `select * from public.admins;` returns the user id.
+3. Run `supabase/migrations/001_projects.sql`. It creates `public.projects`, its indexes, RLS policies, and the timestamp trigger. The migration is idempotent and can be re-run.
+4. Disable public sign-ups (**Authentication → Providers → Email**).
+5. Confirm `select * from public.admins;` returns the user id.
+6. Confirm `select count(*) from public.projects;` runs without a `PGRST205` table-missing error.
 
-The schema is idempotent and can be re-run.
+The base schema is idempotent and can be re-run.
 
 ## 10.4 Render deployment
 
@@ -1366,14 +1490,25 @@ The schema is idempotent and can be re-run.
 ## 10.6 Admin usage
 
 1. Open `/admin/` and sign in with the Supabase admin account.
-2. **New post** → fill title, description, category, optional publication date, optional cover.
-3. Write the body; preview with **Preview**.
-4. **Save** creates/updates a draft.
-5. **Publish** makes it public; **Unpublish** returns it to drafts.
-6. To feature a `Research` or `AI / Improvisation` post in Radar, tick **Feature in Research Radar** before saving/publishing.
-7. **Delete** removes the post after confirmation.
+2. Choose the **Blog** or **Projects** tab.
 
-The admin's list shows drafts and published posts together, with badges.
+Blog:
+
+1. **New post** → fill title, description, category, optional publication date, optional cover.
+2. Write the body; preview with **Preview**.
+3. **Save** creates/updates a draft.
+4. **Publish** makes it public; **Unpublish** returns it to drafts.
+5. To feature a `Research` or `AI / Improvisation` post in Radar, tick **Feature in Research Radar** before saving/publishing.
+6. **Delete** removes the post after confirmation.
+
+Projects:
+
+1. **New project** → fill title, short summary, status, comma-separated stack, optional live/repository URLs, Purpose, and Function.
+2. **Save** persists the project. Draft status keeps it out of the public site.
+3. Set status to **In progress** or **Completed** to publish it; ordering on the public site is in-progress first, then completed, newest first within each group.
+4. **Delete** removes the project after confirmation.
+
+Both lists show drafts and published content together, with badges.
 
 ## 10.7 Verification commands
 
@@ -1386,6 +1521,12 @@ curl https://personal-website-api-2cfd.onrender.com/api/posts
 
 # Radar
 curl https://personal-website-api-2cfd.onrender.com/api/radar
+
+# Projects
+curl https://personal-website-api-2cfd.onrender.com/api/projects
+
+# One project (use a real slug)
+curl "https://personal-website-api-2cfd.onrender.com/api/projects/example-project"
 
 # One article
 curl "https://personal-website-api-2cfd.onrender.com/api/posts/ai-advancement"
@@ -1400,6 +1541,10 @@ cd Personal-Website-API && npm test
 | --- | --- | --- |
 | "Waking the blog service…" for up to a minute | Render free instance is asleep | Wait; it wakes on request. Consider a paid instance or ping if unacceptable |
 | "Couldn't load posts right now." | API down, wrong URL, or CORS rejection | Check `/api/health`; confirm `js/config.js` and `PUBLIC_ORIGIN` |
+| "Couldn't load projects right now." or `/api/projects` returns 502 | Projects table missing or API predates the migration | Run `supabase/migrations/001_projects.sql`; redeploy the API. A Supabase `PGRST205` ("table not found") means the migration never ran |
+| Project detail 404s but the project exists in the admin | Status is still `draft` | Set it to In progress or Completed |
+| Project links are hidden | `live_url`/`repo_url` empty or not `http(s)` | Set a full `https://…` URL in the admin |
+| Project card text shows raw characters | Fields are long or contain symbols | Fields are plain text by design; shorten or edit the copy |
 | Admin shows "Origin not allowed" | `PUBLIC_ORIGIN` missing the admin origin and API predates the self-origin fix | Deploy the current API; the admin's own origin is allowed automatically |
 | Admin shows "Invalid email or password" | Wrong credentials or user missing from `public.admins` | Re-check Supabase Auth and the `admins` row |
 | Article says it doesn't exist | Draft, deleted, or slug typo | Check status in the admin; verify the slug |
@@ -1415,19 +1560,19 @@ cd Personal-Website-API && npm test
 
 These are current, factual limitations — not bugs that are being hidden.
 
-1. **Article metadata is client-rendered.** Title, description, OG tags, and canonical are set by JavaScript after the API responds. Crawlers and social scrapers that do not execute JavaScript see the generic `Article — Ronald John S. Serrano` tags. Fixing this requires pre-rendering or server-side rendering of article pages.
+1. **Article and project metadata are client-rendered.** Title, description, OG tags, and canonical are set by JavaScript after the API responds. Crawlers and social scrapers that do not execute JavaScript see the generic `Article — Ronald John S. Serrano` or `Project — Ronald John S. Serrano` tags. Fixing this requires pre-rendering or server-side rendering.
 2. **Render cold starts.** Free instances sleep after inactivity; the first request can take 30–60 seconds. The UI handles it with a waking message but cannot remove the delay.
 3. **No custom domain.** The canonical site URL is the GitHub Pages project path.
 4. **No `robots.txt`, `sitemap.xml`, or RSS feed.** The site has no discovery aids beyond page metadata.
-5. **The Projects section is a placeholder.** One card and a "More / Soon" note; the signposted Phase 2 grid does not exist.
+5. **The Projects table is live but empty.** The API, admin tab, and public pages are deployed, but no projects exist until the owner adds them. Until then the public section shows the empty state.
 6. **Production currently contains a test post.** At the time of writing: slug `ai-advancement`, title "AI ADVANCEMENT", description "nothing", body `<p>hello</p>`, category `AI / Improvisation`, featured in Radar. It is publicly visible and should be replaced or deleted.
 7. **The admin cannot remove a cover image.** Uploading replaces it; there is no clear/remove control.
 8. **Cover uploads are immediate and not garbage-collected.** Selecting a file uploads it before the post is saved; deleting a post does not delete its stored cover object. Unused objects can accumulate in the `covers` bucket.
 9. **No automatic token refresh in the admin.** The dashboard stores only the access token; when it expires, the next request signs the user out. Signing in again recovers.
 10. **Slugs are immutable after creation.** Renaming a title does not change an existing URL; old links stay valid, but the URL no longer matches the title.
 11. **Static Radar discoveries are not links.** The four default rows are informational articles with no `href`.
-12. **The API README's Status section is stale.** It still says the API runs locally only and that there are 35 tests. The deployed reality is: Render-hosted, 45 passing tests, admin live. Treat this document and the code as authoritative.
-13. **Two merged branches remain locally.** `feature/blog-cms` and `refactor/modular-sections` are fully merged into `main`; they can be deleted without loss.
+12. **The API README's Status section is stale.** It still says the API runs locally only and that there are 35 tests. The deployed reality is: Render-hosted, 57 passing tests, admin live with Blog and Projects tabs. Treat this document and the code as authoritative.
+13. **Merged feature branches remain locally.** `feature/blog-cms`, `refactor/modular-sections`, and `feature/projects-cms` (in both repos) are fully merged into `main`; they can be deleted without loss.
 14. **No CI.** Tests are manual; Render deploys on every push to the API `main`.
 15. **Google Fonts is a third-party dependency.** If it is unavailable, the fallback stack still renders acceptably.
 16. **Documentation sync is manual.** The Obsidian authoring copy and the repository mirror are kept in step by hand, so an edit made in one place can leave the other stale until it is copied. Check both copies before trusting either.
@@ -1456,6 +1601,9 @@ These are current, factual limitations — not bugs that are being hidden.
 | `07f6c6d` | 2026-12-04 | Point the site at the deployed API outside localhost |
 | `706f582` | 2026-12-04 | Add blog integration: API-backed posts, article pages, Radar merge |
 | `d740870` | 2026-12-04 | Keep the blog error message visible when the API fails |
+| `2679dd9` | 2026-12-06 | Add portfolio documentation |
+| `07d6aa5` | 2026-12-07 | Add API-backed projects and refresh site content |
+| `42d5d7c` | 2026-12-07 | Merge branch 'feature/projects-cms' into main |
 
 ### API (`Personal-Website-API`), oldest to newest
 
@@ -1470,6 +1618,8 @@ These are current, factual limitations — not bugs that are being hidden.
 | `5744f44` | 2026-12-04 | Support hosted deployment: configurable host, origins, and Render blueprint |
 | `eea82cf` | 2026-12-04 | Use current auto-deploy field in Render blueprint |
 | `4bead78` | 2026-12-04 | Allow the API's own origin so the hosted admin can sign in |
+| `5e99109` | 2026-12-07 | Add projects CMS |
+| `d1ba957` | 2026-12-07 | Merge branch 'feature/projects-cms' into main |
 
 ## Appendix B — Glossary
 
@@ -1482,16 +1632,17 @@ These are current, factual limitations — not bugs that are being hidden.
 | **Slug** | URL-safe identifier for a post, e.g. `ai-advancement` |
 | **Radar** | The Research Radar section; a curated list of signals, partly fed by the blog |
 | **Cold start** | Delay when a sleeping free Render instance wakes on the first request |
-| **Generated artifact** | `index.html` / `post.html`, produced by `build.mjs` and committed for Pages |
-| **Phase 2** | The signposted projects-grid expansion; not implemented |
+| **Generated artifact** | `index.html`, `post.html`, `project.html`, produced by `build.mjs` and committed for Pages |
+| **Phase 2** | The projects expansion: API-backed project cards, admin tab, and `project.html` detail page; complete |
+| **Project status** | One of `draft`, `in_progress`, `completed`; only the last two are public |
 
 ## Appendix C — Document scope and sources
 
 This document was produced by inspecting:
 
 - every file in the site repository (source templates, generated pages, CSS, JS, build script, README, Git history and branches),
-- the API repository (server, config, routes, middleware, library modules, admin dashboard, schema, tests, blueprint, README, Git history),
-- the live deployments (site and API health/status),
+- the API repository (server, config, routes, middleware, library modules, admin dashboard, schema, projects migration, tests, blueprint, README, Git history),
+- the live deployments (site, project detail, admin, and API health/posts/projects),
 - the established project decisions recorded during the build.
 
 It intentionally does not restate secret values (Supabase keys, passwords) or transient data beyond the currently published test post.
