@@ -21,6 +21,8 @@
     functionText: article.querySelector('[data-project-function]'),
     stackBlock: article.querySelector('[data-project-stack-block]'),
     stack: article.querySelector('[data-project-stack]'),
+    videoBlock: article.querySelector('[data-project-video-block]'),
+    video: article.querySelector('[data-project-video]'),
     actions: article.querySelector('[data-project-actions]')
   };
 
@@ -50,6 +52,65 @@
     } catch (error) {
       return null;
     }
+  }
+
+  function videoSource(value) {
+    var url = safeHttpUrl(value);
+
+    if (!url) {
+      return null;
+    }
+
+    var parsed = new URL(url);
+    var host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+    var path = parsed.pathname;
+
+    if (host === 'youtu.be') {
+      var shortId = path.slice(1).split('/')[0];
+
+      if (shortId) {
+        return {
+          type: 'iframe',
+          src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(shortId)
+        };
+      }
+    }
+
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      var youtubeId = parsed.searchParams.get('v');
+      var shorts = path.match(/^\/shorts\/([^/]+)/);
+      var embed = path.match(/^\/embed\/([^/]+)/);
+
+      if (shorts) {
+        youtubeId = shorts[1];
+      } else if (embed) {
+        youtubeId = embed[1];
+      }
+
+      if (youtubeId) {
+        return {
+          type: 'iframe',
+          src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(youtubeId)
+        };
+      }
+    }
+
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      var vimeo = path.match(/\/(\d+)\/?$/);
+
+      if (vimeo) {
+        return {
+          type: 'iframe',
+          src: 'https://player.vimeo.com/video/' + vimeo[1]
+        };
+      }
+    }
+
+    if (/\.(mp4|webm)$/i.test(path)) {
+      return { type: 'video', src: url };
+    }
+
+    return { type: 'link', src: url };
   }
 
   function backLink() {
@@ -160,6 +221,42 @@
     parts.actions.hidden = false;
   }
 
+  function renderVideo(project) {
+    var source = videoSource(project.videoUrl);
+
+    parts.video.replaceChildren();
+
+    if (!source) {
+      parts.videoBlock.hidden = true;
+      return;
+    }
+
+    if (source.type === 'iframe') {
+      var frame = element('iframe', 'project-video-frame');
+      frame.src = source.src;
+      frame.title = 'Project video';
+      frame.loading = 'lazy';
+      frame.setAttribute(
+        'allow',
+        'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
+      );
+      frame.setAttribute('allowfullscreen', '');
+      frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      parts.video.append(frame);
+    } else if (source.type === 'video') {
+      var video = element('video', 'project-video-media');
+      video.src = source.src;
+      video.controls = true;
+      video.preload = 'metadata';
+      video.playsInline = true;
+      parts.video.append(video);
+    } else {
+      parts.video.append(buildAction(source.src, 'Watch video', false));
+    }
+
+    parts.videoBlock.hidden = false;
+  }
+
   function render(project) {
     document.title = project.title + ' — Ronald John S. Serrano';
 
@@ -204,6 +301,7 @@
       parts.stackBlock.hidden = true;
     }
 
+    renderVideo(project);
     renderActions(project);
 
     article.hidden = false;

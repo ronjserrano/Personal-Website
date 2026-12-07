@@ -120,7 +120,7 @@ There is **no custom domain**. The site lives on the GitHub Pages project URL.
 | Repository | Visibility | Role |
 | --- | --- | --- |
 | `ronjserrano/Personal-Website` | Public | Static site, source templates, build script, public blog and project rendering |
-| `ronjserrano/Personal-Website-API` | Private | Express API, Supabase schema and projects migration, admin dashboard, tests, Render blueprint |
+| `ronjserrano/Personal-Website-API` | Private | Express API, Supabase schema and project migrations, admin dashboard, tests, Render blueprint |
 
 Local layout:
 
@@ -149,6 +149,7 @@ These are established decisions, not suggestions. Changing any of them requires 
 | Project list | First four cards visible; the rest behind "See more projects" |
 | Project fields | Title, summary, purpose, and function are plain text; stack is a string array |
 | Project links | Live and repository URLs are optional and must be `http(s)` |
+| Project video | Optional embedded video URL (YouTube, Vimeo, or a direct `.mp4`/`.webm` file); no file uploads |
 | Editor | Quill, pinned to `2.0.2` |
 | Validation | Zod `4.6.7`, strict object schemas |
 | Sanitization | `sanitize-html`, applied server-side before storage |
@@ -397,7 +398,7 @@ There is **no package manager, bundler, transpiler, or framework** in the site r
 | `cors` | `^2.8.5` | Origin allowlist |
 | `express-rate-limit` | `^7.4.1` | API and login throttling |
 | `dotenv` | `^16.4.5` | Local environment loading |
-| `supertest` + `node:test` | dev | API tests (57 passing) |
+| `supertest` + `node:test` | dev | API tests (58 passing) |
 
 Quill is pinned because `2.0.3` carries an unpatched advisory in an HTML-export API this project does not use; pinning keeps `npm audit` clean.
 
@@ -593,6 +594,7 @@ Personal-Website-API/
     schema.sql               Tables, indexes, RLS, trigger, storage bucket, admin seed
     migrations/
       001_projects.sql       Projects table, indexes, RLS policies, timestamp trigger
+      002_project_video.sql  Adds the optional projects.video_url column
   tests/
     api.test.js
     config-cors.test.js
@@ -667,7 +669,13 @@ The admin dashboard is served by the API itself, not by GitHub Pages, and calls 
 - URL: `project.html?slug=<slug>`.
 - On load shows "Loading project…"; after 6 seconds "Waking the project service…".
 - Fetches `GET {apiBase}/api/projects/:slug`.
-- On success updates `document.title`, meta description, `og:title`/`og:description`, and a canonical URL (http/https only), then renders the status pill, title, optional summary, and the blocks in order: **Purpose**, **Function**, **Stack**.
+- On success updates `document.title`, meta description, `og:title`/`og:description`, and a canonical URL (http/https only), then renders the status pill, title, optional summary, and the blocks in order: **Purpose**, **Function**, **Stack**, **Video**.
+- The **Video** block appears only when `videoUrl` is set:
+  - YouTube links (including `youtu.be`, Shorts, and embed URLs) render a lazy 16:9 `iframe` via `youtube-nocookie.com`.
+  - Vimeo links render a lazy `iframe` via `player.vimeo.com`.
+  - Direct `.mp4` and `.webm` links render a native `<video controls playsinline preload="metadata">`.
+  - Any other valid `http(s)` URL renders a **Watch video ↗** link instead of an arbitrary iframe.
+  - No autoplay; the iframe has a title and a minimal `allow` list.
 - **Visit project ↗** appears when `liveUrl` is set; **View source ↗** appears when `repoUrl` is set. Both open in a new tab with `rel="noopener noreferrer"` and are rejected unless they parse as `http:` or `https:`.
 - If neither link exists, the page shows "No public links for this project yet."
 - On 404: "That project doesn't exist, or it isn't published." plus a back link. Network/server failures offer **Retry**.
@@ -778,6 +786,7 @@ Edits, category changes, unpublishing, and deletion appear on the next page load
   - Stack as comma-separated tags (max 20; trimmed, de-duplicated, ≤40 chars each),
   - Live URL (optional, must be `http(s)`),
   - Repository URL (optional, must be `http(s)`),
+  - Video URL (optional, must be `http(s)`; YouTube, Vimeo, or a direct `.mp4`/`.webm` link),
   - Purpose (plain text, ≤4000),
   - Function (plain text, ≤4000).
 - Only the API decides what is public: drafts never leave the admin, and the public detail page 404s for drafts.
@@ -840,7 +849,7 @@ Base: `{API}/api`. No authentication. Published content only.
 
 Post objects expose: `id`, `slug`, `title`, `description`, `coverImageUrl`, `category`, `status`, `featureInRadar`, `publishedAt`, `createdAt`, `updatedAt`, `readingMinutes`, and — only for the single-post endpoint — `contentHtml`.
 
-Project objects expose: `id`, `slug`, `title`, `summary`, `purpose`, `functionText`, `stack` (string array), `status`, `liveUrl`, `repoUrl`, `createdAt`, and `updatedAt`. `status` is never `draft` on the public endpoints.
+Project objects expose: `id`, `slug`, `title`, `summary`, `purpose`, `functionText`, `stack` (string array), `status`, `liveUrl`, `repoUrl`, `videoUrl`, `createdAt`, and `updatedAt`. `status` is never `draft` on the public endpoints.
 
 ## 6.10 Admin API
 
@@ -906,6 +915,7 @@ Indexes: `(status, published_at desc)`, `(category)`, and a partial index on `fe
 | `stack` | text[] | Default `{}`, ≤20 items |
 | `status` | text | `draft`, `in_progress`, or `completed`; default `draft` |
 | `live_url` / `repo_url` | text | Nullable; must be `http(s)` when present |
+| `video_url` | text | Nullable; must be `http(s)` when present |
 | `created_by` | uuid | References `auth.users`, defaults to `auth.uid()` |
 | `created_at` / `updated_at` | timestamptz | Trigger maintains `updated_at` |
 
@@ -931,7 +941,7 @@ The site never computes this itself; it trusts `readingMinutes` from the API.
 - **Validation:** Zod `.strict()` schemas reject unknown fields. Title 1–200, description ≤500, HTML ≤512 KB, category/status enums, `publishedAt` ISO datetime with offset (or null), cover URL must be a URL, `''`, or null. Empty updates are rejected.
 - **Sanitization:** before storage, `sanitize-html` allows a fixed tag list (`h1–h4`, `p`, `br`, `hr`, strong/em/underline/strike, `blockquote`, lists, `a`, `img`, `pre`, `code`, `span`, `div`, `figure`, `figcaption`), a fixed attribute allowlist, and `ql-*` classes. Scripts, event handlers, and unsafe schemes are removed. Links are forced to `rel="noopener noreferrer"` and `target="_blank"` unless explicitly `_self`.
 - **Slugs:** NFKD normalisation, accents stripped, lowercased, apostrophes removed, non-alphanumerics collapsed to hyphens, trimmed to 80 characters, fallback `post`, then suffixed `-2`, `-3`, … until unique.
-- **Project validation:** title 1–200, summary ≤400, purpose and function ≤4000 characters, stack is at most 20 tags (1–40 characters each), status is one of `PROJECT_STATUSES`, and live/repository URLs must parse as `http:` or `https:`. `''` and `null` are accepted for either URL. Empty updates are rejected.
+- **Project validation:** title 1–200, summary ≤400, purpose and function ≤4000 characters, stack is at most 20 tags (1–40 characters each), status is one of `PROJECT_STATUSES`, and live/repository/video URLs must parse as `http:` or `https:`. `''` and `null` are accepted for any URL and normalized to `null`. Empty updates are rejected.
 - **Project sanitization:** project fields are stored and rendered as plain text. The admin and API never accept HTML for `purpose` or `functionText`, so the public page uses `textContent` with nothing to sanitize.
 
 ## 6.14 Loading, empty, and error states
@@ -984,6 +994,7 @@ The site never computes this itself; it trusts `readingMinutes` from the API.
 | Admin projects tab and project CRUD | Implemented |
 | Project statuses and draft privacy | Implemented |
 | Four-card project list with "See more projects" toggle | Implemented |
+| Optional embedded project video (YouTube, Vimeo, direct file) | Implemented |
 | Blog search/filtering | Not in scope |
 | CMS for non-blog/project sections | Not in scope |
 | AI assistant / GitHub API integration | Not in scope |
@@ -1035,8 +1046,9 @@ The original static section held one card and a dashed "More / Soon" note. The e
 - Admin **Projects** tab with list, editor, delete, and draft/in-progress/completed status.
 - Public project cards with four-at-a-time visibility and a "See more projects" toggle.
 - Dedicated `project.html?slug=…` page showing Purpose, Function, Stack, then live/repository links.
+- Optional embedded project video via `002_project_video.sql` (YouTube, Vimeo, or a direct video file), with no file uploads.
 
-Delivered on the `feature/projects-cms` branches and merged into both `main` branches with `--no-ff` (`42d5d7c` site, `d1ba957` API).
+Delivered on the `feature/projects-cms` branches and merged into both `main` branches with `--no-ff` (`42d5d7c` site, `d1ba957` API). The optional video field followed as a small extension on the same project model.
 
 ## 7.4 Phase 3 — Blog platform (complete)
 
@@ -1086,9 +1098,9 @@ These were real production bugs found during live verification and fixed with re
 | Area | State |
 | --- | --- |
 | Static portfolio | Complete and live |
-| Blog backend and admin | Complete, deployed, 57/57 tests passing |
+| Blog backend and admin | Complete, deployed, 58/58 tests passing |
 | Public blog and Radar | Complete and live |
-| Projects API, admin tab, and public pages | Complete, deployed; 57/57 tests passing |
+| Projects API, admin tab, and public pages | Complete, deployed; 58/58 tests passing |
 | Content | One published test post exists; the Projects table is empty until the owner adds projects |
 | Operations | No CI; manual tests; Render free-tier cold starts |
 
@@ -1274,6 +1286,7 @@ Removing a section means deleting its include, its file, its nav entry, and renu
 - Public project visibility lives only in `PUBLIC_PROJECT_STATUSES` (`in_progress`, `completed`); never widen it to include `draft`.
 - Generate project slugs with the same helper as posts, and only on create.
 - Project text fields are plain text, not HTML; do not start sanitizing or rendering them as markup without a new decision.
+- Project video is an external URL only. Do not add file uploads without a storage, size-limit, and bandwidth decision.
 - Add or update tests for any behavioural change. Tests use an in-memory repository and need no Supabase credentials.
 - Never log secrets or full tokens.
 
@@ -1463,9 +1476,10 @@ PUBLIC_ORIGIN=https://ronjserrano.github.io,http://localhost:8000
 1. Create the admin user in **Authentication → Users** (auto-confirm).
 2. Run `supabase/schema.sql` in the SQL editor. It creates tables, indexes, RLS, the timestamp trigger, the `covers` bucket, and seeds the admin by email.
 3. Run `supabase/migrations/001_projects.sql`. It creates `public.projects`, its indexes, RLS policies, and the timestamp trigger. The migration is idempotent and can be re-run.
-4. Disable public sign-ups (**Authentication → Providers → Email**).
-5. Confirm `select * from public.admins;` returns the user id.
-6. Confirm `select count(*) from public.projects;` runs without a `PGRST205` table-missing error.
+4. Run `supabase/migrations/002_project_video.sql`. It adds the optional `projects.video_url` column and an `http(s)` check. Run it **before** deploying API code that selects `video_url`.
+5. Disable public sign-ups (**Authentication → Providers → Email**).
+6. Confirm `select * from public.admins;` returns the user id.
+7. Confirm `select video_url from public.projects limit 1;` runs without a missing-column error.
 
 The base schema is idempotent and can be re-run.
 
@@ -1503,7 +1517,7 @@ Blog:
 
 Projects:
 
-1. **New project** → fill title, short summary, status, comma-separated stack, optional live/repository URLs, Purpose, and Function.
+1. **New project** → fill title, short summary, status, comma-separated stack, optional live/repository URLs, optional video URL, Purpose, and Function.
 2. **Save** persists the project. Draft status keeps it out of the public site.
 3. Set status to **In progress** or **Completed** to publish it; ordering on the public site is in-progress first, then completed, newest first within each group.
 4. **Delete** removes the project after confirmation.
@@ -1544,6 +1558,8 @@ cd Personal-Website-API && npm test
 | "Couldn't load projects right now." or `/api/projects` returns 502 | Projects table missing or API predates the migration | Run `supabase/migrations/001_projects.sql`; redeploy the API. A Supabase `PGRST205` ("table not found") means the migration never ran |
 | Project detail 404s but the project exists in the admin | Status is still `draft` | Set it to In progress or Completed |
 | Project links are hidden | `live_url`/`repo_url` empty or not `http(s)` | Set a full `https://…` URL in the admin |
+| Project video is missing | `video_url` empty, unsupported, or the API predates `002_project_video.sql` | Set a YouTube/Vimeo/direct `.mp4`/`.webm` URL; apply the migration and redeploy. Other `http(s)` URLs render as a **Watch video** link |
+| Project video 404s or is blocked by the provider | The remote video was removed, made private, or disallows embedding | Replace the URL or use a direct file link |
 | Project card text shows raw characters | Fields are long or contain symbols | Fields are plain text by design; shorten or edit the copy |
 | Admin shows "Origin not allowed" | `PUBLIC_ORIGIN` missing the admin origin and API predates the self-origin fix | Deploy the current API; the admin's own origin is allowed automatically |
 | Admin shows "Invalid email or password" | Wrong credentials or user missing from `public.admins` | Re-check Supabase Auth and the `admins` row |
@@ -1571,11 +1587,12 @@ These are current, factual limitations — not bugs that are being hidden.
 9. **No automatic token refresh in the admin.** The dashboard stores only the access token; when it expires, the next request signs the user out. Signing in again recovers.
 10. **Slugs are immutable after creation.** Renaming a title does not change an existing URL; old links stay valid, but the URL no longer matches the title.
 11. **Static Radar discoveries are not links.** The four default rows are informational articles with no `href`.
-12. **The API README's Status section is stale.** It still says the API runs locally only and that there are 35 tests. The deployed reality is: Render-hosted, 57 passing tests, admin live with Blog and Projects tabs. Treat this document and the code as authoritative.
+12. **The API README's Status section is stale.** It still says the API runs locally only and that there are 35 tests. The deployed reality is: Render-hosted, 58 passing tests, admin live with Blog and Projects tabs. Treat this document and the code as authoritative.
 13. **Merged feature branches remain locally.** `feature/blog-cms`, `refactor/modular-sections`, and `feature/projects-cms` (in both repos) are fully merged into `main`; they can be deleted without loss.
 14. **No CI.** Tests are manual; Render deploys on every push to the API `main`.
 15. **Google Fonts is a third-party dependency.** If it is unavailable, the fallback stack still renders acceptably.
 16. **Documentation sync is manual.** The Obsidian authoring copy and the repository mirror are kept in step by hand, so an edit made in one place can leave the other stale until it is copied. Check both copies before trusting either.
+17. **Project video is embedded, not hosted.** The site stores only a URL. Playback depends on YouTube, Vimeo, or the direct file host staying available and allowing embeds; there is no upload, transcoding, or offline copy.
 
 ---
 
@@ -1635,13 +1652,14 @@ These are current, factual limitations — not bugs that are being hidden.
 | **Generated artifact** | `index.html`, `post.html`, `project.html`, produced by `build.mjs` and committed for Pages |
 | **Phase 2** | The projects expansion: API-backed project cards, admin tab, and `project.html` detail page; complete |
 | **Project status** | One of `draft`, `in_progress`, `completed`; only the last two are public |
+| **Embedded video** | A project `videoUrl` rendered as a YouTube/Vimeo iframe, a native `<video>`, or a link; the file is not hosted by this project |
 
 ## Appendix C — Document scope and sources
 
 This document was produced by inspecting:
 
 - every file in the site repository (source templates, generated pages, CSS, JS, build script, README, Git history and branches),
-- the API repository (server, config, routes, middleware, library modules, admin dashboard, schema, projects migration, tests, blueprint, README, Git history),
+- the API repository (server, config, routes, middleware, library modules, admin dashboard, schema, projects migrations, tests, blueprint, README, Git history),
 - the live deployments (site, project detail, admin, and API health/posts/projects),
 - the established project decisions recorded during the build.
 
