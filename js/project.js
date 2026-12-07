@@ -80,11 +80,14 @@
       var youtubeId = parsed.searchParams.get('v');
       var shorts = path.match(/^\/shorts\/([^/]+)/);
       var embed = path.match(/^\/embed\/([^/]+)/);
+      var live = path.match(/^\/live\/([^/]+)/);
 
       if (shorts) {
         youtubeId = shorts[1];
       } else if (embed) {
         youtubeId = embed[1];
+      } else if (live) {
+        youtubeId = live[1];
       }
 
       if (youtubeId) {
@@ -96,7 +99,7 @@
     }
 
     if (host === 'vimeo.com' || host === 'player.vimeo.com') {
-      var vimeo = path.match(/\/(\d+)\/?$/);
+      var vimeo = path.match(/\/(\d+)(?:\/|$)/);
 
       if (vimeo) {
         return {

@@ -398,7 +398,7 @@ There is **no package manager, bundler, transpiler, or framework** in the site r
 | `cors` | `^2.8.5` | Origin allowlist |
 | `express-rate-limit` | `^7.4.1` | API and login throttling |
 | `dotenv` | `^16.4.5` | Local environment loading |
-| `supertest` + `node:test` | dev | API tests (58 passing) |
+| `supertest` + `node:test` | dev | API tests (59 passing) |
 
 Quill is pinned because `2.0.3` carries an unpatched advisory in an HTML-export API this project does not use; pinning keeps `npm audit` clean.
 
@@ -671,7 +671,7 @@ The admin dashboard is served by the API itself, not by GitHub Pages, and calls 
 - Fetches `GET {apiBase}/api/projects/:slug`.
 - On success updates `document.title`, meta description, `og:title`/`og:description`, and a canonical URL (http/https only), then renders the status pill, title, optional summary, and the blocks in order: **Purpose**, **Function**, **Stack**, **Video**.
 - The **Video** block appears only when `videoUrl` is set:
-  - YouTube links (including `youtu.be`, Shorts, and embed URLs) render a lazy 16:9 `iframe` via `youtube-nocookie.com`.
+  - YouTube links (including `youtu.be`, Shorts, live, and embed URLs) render a lazy 16:9 `iframe` via `youtube-nocookie.com`.
   - Vimeo links render a lazy `iframe` via `player.vimeo.com`.
   - Direct `.mp4` and `.webm` links render a native `<video controls playsinline preload="metadata">`.
   - Any other valid `http(s)` URL renders a **Watch video ↗** link instead of an arbitrary iframe.
@@ -1098,9 +1098,9 @@ These were real production bugs found during live verification and fixed with re
 | Area | State |
 | --- | --- |
 | Static portfolio | Complete and live |
-| Blog backend and admin | Complete, deployed, 58/58 tests passing |
+| Blog backend and admin | Complete, deployed, 59/59 tests passing |
 | Public blog and Radar | Complete and live |
-| Projects API, admin tab, and public pages | Complete, deployed; 58/58 tests passing |
+| Projects API, admin tab, and public pages | Complete, deployed; 59/59 tests passing |
 | Content | One published test post exists; the Projects table is empty until the owner adds projects |
 | Operations | No CI; manual tests; Render free-tier cold starts |
 
@@ -1587,7 +1587,7 @@ These are current, factual limitations — not bugs that are being hidden.
 9. **No automatic token refresh in the admin.** The dashboard stores only the access token; when it expires, the next request signs the user out. Signing in again recovers.
 10. **Slugs are immutable after creation.** Renaming a title does not change an existing URL; old links stay valid, but the URL no longer matches the title.
 11. **Static Radar discoveries are not links.** The four default rows are informational articles with no `href`.
-12. **The API README's Status section is stale.** It still says the API runs locally only and that there are 35 tests. The deployed reality is: Render-hosted, 58 passing tests, admin live with Blog and Projects tabs. Treat this document and the code as authoritative.
+12. **The API README's Status section is stale.** It still says the API runs locally only and that there are 35 tests. The deployed reality is: Render-hosted, 59 passing tests, admin live with Blog and Projects tabs. Treat this document and the code as authoritative.
 13. **Merged feature branches remain locally.** `feature/blog-cms`, `refactor/modular-sections`, and `feature/projects-cms` (in both repos) are fully merged into `main`; they can be deleted without loss.
 14. **No CI.** Tests are manual; Render deploys on every push to the API `main`.
 15. **Google Fonts is a third-party dependency.** If it is unavailable, the fallback stack still renders acceptably.
