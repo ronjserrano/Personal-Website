@@ -4,7 +4,7 @@
 **Document type:** Main technical and product reference
 **Last verified:** 7 December 2026
 **Documentation home:** Obsidian vault — `Project Web/Portfolio Documentation.md`
-**Published mirror:** GitHub — `portfolio/PORTFOLIO_DOCUMENTATION.md` in `ronjserrano/Personal-Website`
+**Published mirror:** GitHub — `PORTFOLIO_DOCUMENTATION.md` at the repository root of `ronjserrano/Personal-Website` (local workspace path `portfolio/PORTFOLIO_DOCUMENTATION.md`)
 **Source of truth:** the code in this repository and the companion API repository, plus the live deployments.
 
 This document is written so that a developer or an AI coding agent can understand the project, run it, modify it safely, and continue the roadmap without access to prior conversation history. Every statement below is based on the current implementation or on decisions that are already reflected in the code. Where something is proposed rather than built, it is labelled as such.
@@ -18,12 +18,12 @@ This document is written so that a developer or an AI coding agent can understan
 | Vault root | `C:\Users\Administrator\Desktop\OpenCode\Obsidian's Note\Micmikhai's Expedition` |
 | Obsidian folder for project notes | `Project Web/` |
 | This document in the vault | `Project Web/Portfolio Documentation.md` |
-| This document on GitHub | `portfolio/PORTFOLIO_DOCUMENTATION.md` in `ronjserrano/Personal-Website` |
+| This document on GitHub | `PORTFOLIO_DOCUMENTATION.md` at the root of `ronjserrano/Personal-Website` |
 
 When asked to create or update a project document:
 
 1. **Write the note in the vault first**, under `Project Web/`, with a clear title-case filename (for example `Deployment Runbook.md`).
-2. **Mirror it into the site repository** as `portfolio/<DOCUMENT_NAME>.md`: same content, filename uppercased with underscores (for example `DEPLOYMENT_RUNBOOK.md`).
+2. **Mirror it into the site repository** as `PORTFOLIO_DOCUMENTATION.md`-style filenames at the repo root (the local workspace path is `portfolio/<DOCUMENT_NAME>.md`): same content, filename uppercased with underscores (for example `DEPLOYMENT_RUNBOOK.md`).
 3. **Commit and push the repository copy** to `main` so it renders on GitHub.
 4. **Keep both copies in sync.** The vault note is the authoring copy; the repository file is the published copy. "Done" means both exist and match.
 
@@ -159,7 +159,7 @@ These are established decisions, not suggestions. Changing any of them requires 
 | API repository | Private, separate from the public site repository |
 | API hosting | Render free web service via `render.yaml` |
 | Site hosting | GitHub Pages, branch `main`, folder `/ (root)` |
-| Documentation | Authored in the Obsidian vault (`Project Web/`) and mirrored to GitHub under `portfolio/` |
+| Documentation | Authored in the Obsidian vault (`Project Web/`) and mirrored to GitHub at the site repository root |
 | Secrets | Environment variables only; `service_role` is never used or exposed |
 
 **Explicitly excluded** (do not add without a new decision): an AI assistant, GitHub API integration, search/filtering on the blog or projects, a CMS for About, Tech Stack, or other non-blog/project sections, and a rebuild of the public site as a framework application.
@@ -1327,7 +1327,7 @@ If the Projects migration has not run, `/api/projects` returns a 502 `database_e
 - [ ] Project drafts confirmed absent from `/api/projects` and returning 404 at `/api/projects/:slug`.
 - [ ] `npm test` passes in the API repo for backend changes.
 - [ ] No secrets, tokens, or `.env` content staged.
-- [ ] If documentation changed: the vault note was updated and mirrored to `portfolio/` in the same change.
+- [ ] If documentation changed: the vault note was updated and mirrored to the site repository root in the same change.
 - [ ] Commit message is imperative and descriptive (e.g. "Keep the blog error message visible when the API fails").
 
 ## 9.11 Commit style
@@ -1349,7 +1349,7 @@ Documentation is a deliverable with two homes:
 | Copy | Location | Purpose |
 | --- | --- | --- |
 | Authoring copy | Obsidian vault, `Project Web/<Document>.md` | Writing, linking, and the owner's personal knowledge base |
-| Published copy | Site repository, `portfolio/<DOCUMENT>.md` | Rendered on GitHub and versioned with the code |
+| Published copy | Site repository root, `PORTFOLIO_DOCUMENTATION.md` (local workspace path `portfolio/PORTFOLIO_DOCUMENTATION.md`) | Rendered on GitHub and versioned with the code |
 
 The vault root is:
 
@@ -1357,12 +1357,12 @@ The vault root is:
 C:\Users\Administrator\Desktop\OpenCode\Obsidian's Note\Micmikhai's Expedition
 ```
 
-The current pairing is `Project Web/Portfolio Documentation.md` ↔ `portfolio/PORTFOLIO_DOCUMENTATION.md`.
+The current pairing is `Project Web/Portfolio Documentation.md` in the vault ↔ `PORTFOLIO_DOCUMENTATION.md` at the local site-repo root (`portfolio/PORTFOLIO_DOCUMENTATION.md` in the workspace).
 
 ### New document
 
 1. Create the note in `Project Web/` with a title-case filename, e.g. `Deployment Runbook.md`.
-2. Create the mirror at `portfolio/DEPLOYMENT_RUNBOOK.md` with identical content.
+2. Create the mirror at the site repo root as `DEPLOYMENT_RUNBOOK.md` (workspace path `portfolio/DEPLOYMENT_RUNBOOK.md`) with identical content.
 3. Commit and push the mirror to `main`.
 4. Confirm the GitHub-rendered page opens and that tables and code blocks are intact.
 
@@ -1649,7 +1649,7 @@ It intentionally does not restate secret values (Supabase keys, passwords) or tr
 
 When the code and this document disagree, the code and the Git history win. Update this document in the same commit as any change to architecture, features, categories, hosting, or workflow.
 
-This document is maintained in the owner's Obsidian vault at `Project Web/Portfolio Documentation.md` and mirrored to this repository as `portfolio/PORTFOLIO_DOCUMENTATION.md`. Future sessions must update both copies and push the repository copy to `main`; the procedure is in Section 9.12.
+This document is maintained in the owner's Obsidian vault at `Project Web/Portfolio Documentation.md` and mirrored to the repository root as `PORTFOLIO_DOCUMENTATION.md` (`portfolio/PORTFOLIO_DOCUMENTATION.md` in the local workspace). Future sessions must update both copies and push the repository copy to `main`; the procedure is in Section 9.12.
 
 ---
 
