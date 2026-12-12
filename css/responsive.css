@@ -200,16 +200,6 @@
     padding-top: 2px;
   }
 
-  .timeline li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 20px 0;
-  }
-
-  .timeline time {
-    padding-top: 0;
-  }
-
   .hero-title {
     font-size: clamp(2.55rem, 10vw, 4rem);
   }
